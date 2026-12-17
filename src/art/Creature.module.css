@@ -116,33 +116,48 @@
   pointer-events: none;
 }
 
-/* ---- Seafloor: treasure chest on the sand, with seaweed ---- */
+/* ---- Seafloor: the zone ends on a sand floor; the chest and seaweed stand on it ---- */
+.scene {
+  /* Size of one floor pixel. Pieces stand two floor rows down, in the sand's uneven top. */
+  --floor-s: 3;
+  --floor-top: calc(5px * var(--floor-s));
+}
+
+.floor {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(7px * var(--floor-s));
+  background: url('/sprites/sand.svg') 0 0 / calc(16px * var(--floor-s)) 100% repeat-x;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
 .chest {
   --s: 3;
   --frame-time: 0.7s;
   right: 1rem;
-  bottom: 0;
+  bottom: var(--floor-top);
 }
 
 .weedNear {
   --s: 2;
   --frame-time: 1.8s;
   right: calc(1.5rem + 66px);
-  bottom: 0;
+  bottom: var(--floor-top);
 }
 
 .weedFar {
   --s: 2;
   --frame-time: 2.2s;
   left: 1rem;
-  bottom: 0;
+  bottom: var(--floor-top);
 }
 
 .weedFar2 {
   --s: 3;
   --frame-time: 2s;
   display: none;
-  bottom: 0;
+  bottom: var(--floor-top);
 }
 
 /* ---- Wide screens: the creatures move out into the gutters and grow ---- */
@@ -186,6 +201,10 @@
     --s: 6;
     top: 28%;
     right: 2.5rem;
+  }
+
+  .scene {
+    --floor-s: 4;
   }
 
   .chest {

@@ -273,7 +273,23 @@ const anglerfish: SpriteDef = {
   ],
 }
 
-// ---- Seafloor: treasure chest on sand, and seaweed beside it ------------------------------------
+// ---- Seafloor: a sand floor, a treasure chest on it, and seaweed ---------------------------------
+
+// One tile of the sand floor. It repeats across the zone; the top two rows are the uneven surface.
+const sand: SpriteDef = {
+  palette: { Y: '#9c8656', y: '#6b5b3a', o: '#c9b27a', c: accent('treasure-chest') },
+  frames: [
+    [
+      '..yy.......yyy..',
+      '.yYYy.....yYYYy.',
+      'yYYYYyyyyyYYYYYy',
+      'YYoYYYYYYYcYYoYY',
+      'YYYYYyYYYYYYYYYY',
+      'yYYYYYYYyYYYYYYy',
+      'yyyyyyyyyyyyyyyy',
+    ],
+  ],
+}
 
 const chest = [
   '......................',
@@ -288,10 +304,7 @@ const chest = [
   '..OdDDDDDDGGDDDDDDDO..',
   '..OGGGGGGGGGGGGGGGGO..',
   '..OOOOOOOOOOOOOOOOOO..',
-  'yGgy..............gGy.',
-  'yyyyYYYYYYYYYYYYYYyyyy',
-  'yYYyYYYYyYYYYYyYYYYyYy',
-  'yyyyyyyyyyyyyyyyyyyyyy',
+  '.Gg................gG.',
 ]
 
 const treasureChest: SpriteDef = {
@@ -302,8 +315,6 @@ const treasureChest: SpriteDef = {
     G: '#ffcc4d',
     g: '#c98f1e',
     C: accent('treasure-chest'),
-    Y: '#9c8656',
-    y: '#6b5b3a',
     W: '#ffffff',
     L: '#fff3b0',
   },
@@ -337,4 +348,5 @@ export const sprites: Record<string, SpriteDef> = {
   anglerfish,
   'treasure-chest': treasureChest,
   seaweed,
+  sand,
 }

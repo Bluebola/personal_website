@@ -5,7 +5,8 @@ import { zones } from '../src/content/zones.ts'
 // Set P10_SHOTS to a folder to save full-page and close-up screenshots there.
 const SHOTS = process.env.P10_SHOTS
 
-const ART = '[data-creature] [data-sprite], [data-creature] [data-glow], [data-sky] [data-sprite], [data-sky] [data-waterline]'
+const ART =
+  '[data-creature] [data-sprite], [data-creature] [data-glow], [data-creature] [data-floor], [data-sky] [data-sprite], [data-sky] [data-waterline]'
 
 interface Box {
   name: string
@@ -42,7 +43,8 @@ function measure(page: Page) {
     })
     const art = [...document.querySelectorAll(artSelector)]
       .map((el) => {
-        const name = el.getAttribute('data-sprite') ?? (el.hasAttribute('data-glow') ? 'lure-glow' : 'waterline')
+        const kind = ['data-glow', 'data-floor'].find((attr) => el.hasAttribute(attr))?.slice(5)
+        const name = el.getAttribute('data-sprite') ?? kind ?? 'waterline'
         return box(name, el, el.getBoundingClientRect())
       })
       .filter((b) => b.right > b.left && b.bottom > b.top)
@@ -121,6 +123,43 @@ test('no art touches text or controls, at rest or anywhere in its animation', as
   }
 })
 
+test('the seafloor ends on a sand floor, with the chest and seaweed resting fully on it', async ({ page }) => {
+  await ready(page, 'reduce')
+  const scene = page.locator('#seafloor [data-creature="treasure-chest"]')
+  const { pageBottom, section, floor, pieces } = await scene.evaluate((root) => {
+    const box = (el: Element) => {
+      const r = el.getBoundingClientRect()
+      return { left: r.left + scrollX, right: r.right + scrollX, top: r.top + scrollY, bottom: r.bottom + scrollY }
+    }
+    const floorEl = root.querySelector('[data-floor]')
+    return {
+      pageBottom: document.documentElement.scrollHeight,
+      section: box(root.closest('section')!),
+      floor: floorEl ? box(floorEl) : null,
+      pieces: [...root.querySelectorAll('[data-sprite]')]
+        .filter((el) => el.getBoundingClientRect().height > 0)
+        .map((el) => ({ name: el.getAttribute('data-sprite')!, ...box(el) })),
+    }
+  })
+  const chest = pieces.find((p) => p.name === 'treasure-chest')!
+  expect(chest.bottom).toBeLessThanOrEqual(pageBottom)
+  expect(chest.top).toBeGreaterThanOrEqual(section.top)
+
+  // The floor spans the zone and ends the page.
+  expect(floor).not.toBeNull()
+  expect(floor!.left).toBeCloseTo(section.left, 0)
+  expect(floor!.right).toBeCloseTo(section.right, 0)
+  expect(floor!.bottom).toBeCloseTo(pageBottom, 0)
+  const depth = floor!.bottom - floor!.top
+  expect(depth).toBeGreaterThanOrEqual(16)
+  // Each piece stands in the floor's top half, so sand shows under all of it.
+  expect(pieces.map((p) => p.name)).toContain('seaweed')
+  for (const piece of pieces) {
+    expect(piece.bottom, piece.name).toBeGreaterThanOrEqual(floor!.top)
+    expect(piece.bottom, piece.name).toBeLessThanOrEqual(floor!.top + depth / 2)
+  }
+})
+
 test('the art is decorative: empty alt text and hidden from assistive tech', async ({ page }) => {
   await ready(page)
   const images = await page.locator('[data-sprite] img').evaluateAll((imgs) =>
@@ -162,7 +201,7 @@ test('screenshots of the page and each creature', async ({ page }, info) => {
   // One close-up per creature, and one of the sky's sun and clouds.
   for (const group of [...zones.map((z) => z.creature), 'sky']) {
     // The scene's biggest piece and whatever sits near it, so wide screens get a real close-up.
-    const pieces = art.filter((a) => a.scene === group && a.name !== 'waterline')
+    const pieces = art.filter((a) => a.scene === group && a.name !== 'waterline' && a.name !== 'floor')
     const area = (a: Box) => (a.right - a.left) * (a.bottom - a.top)
     const main = pieces.reduce((big, a) => (area(a) > area(big) ? a : big))
     const near = (a: Box) => Math.abs(a.left + a.right - main.left - main.right) / 2 < 260
@@ -171,7 +210,8 @@ test('screenshots of the page and each creature', async ({ page }, info) => {
     const left = Math.max(0, Math.min(...creatures.map((a) => a.left)) - pad)
     const top = Math.max(0, Math.min(...creatures.map((a) => a.top)) - pad)
     const right = Math.max(...creatures.map((a) => a.right)) + pad
-    const bottom = Math.max(...creatures.map((a) => a.bottom)) + pad
+    const floor = art.find((a) => a.scene === group && a.name === 'floor')
+    const bottom = Math.max(...creatures.map((a) => a.bottom), floor?.bottom ?? 0) + (floor ? 0 : pad)
     await page.screenshot({
       path: join(SHOTS!, `${project}-${group}.png`),
       fullPage: true,

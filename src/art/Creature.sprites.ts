@@ -9,8 +9,9 @@ export const sprites = {
   'sardines': { width: 13, height: 5, frames: 2 },
   'tube-worm': { width: 20, height: 24, frames: 2 },
   'anglerfish': { width: 26, height: 17, frames: 2 },
-  'treasure-chest': { width: 22, height: 16, frames: 4 },
+  'treasure-chest': { width: 22, height: 13, frames: 4 },
   'seaweed': { width: 6, height: 20, frames: 2 },
+  'sand': { width: 16, height: 7, frames: 1 },
 } as const
 
 export type SpriteName = keyof typeof sprites

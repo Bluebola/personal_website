@@ -75,6 +75,7 @@ function Scene({ id }: { id: CreatureId }) {
     case 'treasure-chest':
       return (
         <>
+          <span className={styles.floor} data-floor="" />
           <Sprite name="seaweed" className={styles.weedNear} />
           <Sprite name="treasure-chest" className={styles.chest} />
           <Sprite name="seaweed" className={styles.weedFar} />
