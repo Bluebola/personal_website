@@ -189,13 +189,15 @@ Live checks run on `vite preview` in the Orca browser, at both viewports, with s
 
 ## P7. Projects zone cards
 
-- [ ] Depends on: P1.
-- [ ] Files: `src/zones/Deep.*`, `src/ui/ProjectCard.*`.
-- [ ] Change: render one card per project with title, stack, links, and cover image. The card links to `/projects/<slug>`. The repo and demo links open in a new tab.
-- [ ] Result: the Deep zone shows a grid of cards that lead to detail pages.
-- [ ] Unit: a render test asserts one card per project and each card's href.
-- [ ] Live: click the first card. Pass when the URL is `/projects/<first slug>`. Press Back. Pass when the Projects zone is in view. Tab through the cards with the keyboard. Pass when each card shows a visible focus ring.
-- [ ] Perf: shared budget. Cover images use `loading="lazy"` and explicit dimensions, so CLS stays under 0.1.
+- [x] Depends on: P1.
+- [x] Files: `src/zones/Deep.*`, `src/ui/ProjectCard.*`.
+- [x] Change: render one card per project with title, stack, links, and cover image. The card links to `/projects/<slug>`. The repo and demo links open in a new tab.
+- [x] Result: the Deep zone shows a grid of cards that lead to detail pages.
+- [x] Unit: a render test asserts one card per project and each card's href.
+- [x] Live: click the first card. Pass when the URL is `/projects/<first slug>`. Press Back. Pass when the Projects zone is in view. Tab through the cards with the keyboard. Pass when each card shows a visible focus ring.
+  - Measured: the first card goes to `/projects/sonar-sim` at both sizes. After Back, the Deep heading sits at y=0 of 844 (mobile) and y=316 of 900 (desktop). Each focused card shows a 3 px solid outline and its title link a 2 px one. No console errors.
+- [x] Perf: shared budget. Cover images use `loading="lazy"` and explicit dimensions, so CLS stays under 0.1.
+  - Measured: JS 81.8 KB gzip (trunk 81.5 KB), CSS 0.8 KB (trunk 0.5 KB), LCP 763 ms (trunk 766 ms), CLS 0, Lighthouse 100.
 - [ ] Review gate: the operator approves the card interaction.
 
 ## P8. Contact zone

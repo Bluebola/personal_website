@@ -1,12 +1,15 @@
-import { projects } from '../content/projects.ts'
+import { projects as projectContent, type Project } from '../content/projects.ts'
 import { ProjectCard } from '../ui/ProjectCard.tsx'
+import styles from './Deep.module.css'
 
-export function Deep() {
+export function Deep({ projects = projectContent }: { projects?: readonly Project[] }) {
   return (
-    <div>
+    <ul className={styles.grid}>
       {projects.map((project) => (
-        <ProjectCard key={project.slug} project={project} />
+        <li key={project.slug}>
+          <ProjectCard project={project} />
+        </li>
       ))}
-    </div>
+    </ul>
   )
 }
