@@ -1,4 +1,3 @@
-/// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test'
 import { join } from 'node:path'
 import { zones } from '../src/content/zones.ts'
