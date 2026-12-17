@@ -41,8 +41,8 @@ test('nothing renders below the seafloor', async ({ page }, testInfo) => {
     const view = doc.defaultView!
     const pageBottom = doc.documentElement.scrollHeight
     const seafloorBottom = seafloor.getBoundingClientRect().bottom + view.scrollY
-    const inFlow = (el: typeof seafloor) => {
-      for (let node: typeof seafloor | null = el; node; node = node.parentElement) {
+    const inFlow = (el: Element) => {
+      for (let node: Element | null = el; node; node = node.parentElement) {
         if (view.getComputedStyle(node).position === 'fixed') return false
       }
       return true
