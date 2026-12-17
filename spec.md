@@ -18,7 +18,7 @@ Inspired by the style of Krillion.io, with original art and no copied assets:
 
 - The page starts at the surface: name, one-line tagline, and a "Begin descent ▼" button.
 - Scrolling (or the button) sinks the visitor down. The background darkens with depth.
-- A fixed depth meter (e.g. "0 m … 4000 m") shows how far down you are. Clicking a zone on it jumps there.
+- A fixed depth meter ("0 m … 4000 m") shows how far down you are. Clicking a zone on it jumps there.
 - Creatures and particles (bubbles, marine snow) appear at their depth and move with parallax.
 - The seafloor is the end of the page.
 
@@ -28,11 +28,11 @@ Five zones. Each one has a depth range, an accent color, a pixel creature, and a
 
 | Depth | Accent | Creature | Section | Caption (draft) |
 | --- | --- | --- | --- | --- |
-| 0–150 m | slate grey-blue | jellyfish | Surface: name, tagline, "Begin descent" | "Surface. Still got signal." |
-| 151–250 m | cyan | school of sardines | Bio / about me | "Shallows. The friendly bit." |
-| 251–350 m | red | tube worm | Work experience (timeline) | "Below the light. Real work happens here." |
-| 351–449 m | purple | anglerfish | Projects (cards: title, stack, links, image) | "Deep water. Things glow down here." |
-| 450 m+ | gold | sunken treasure chest | Contact info (email, GitHub, LinkedIn, résumé PDF) | "Seafloor. You made it. Say hi." |
+| 0–200 m | slate grey-blue | jellyfish | Surface: name, tagline, "Begin descent" | "Surface. Still got signal." |
+| 200–1000 m | cyan | school of sardines | Bio / about me | "Shallows. The friendly bit." |
+| 1000–2000 m | red | tube worm | Work experience (timeline) | "Below the light. Real work happens here." |
+| 2000–4000 m | purple | anglerfish | Projects (cards: title, stack, links, image) | "Deep water. Things glow down here." |
+| 4000 m | gold | sunken treasure chest | Contact info (email, GitHub, LinkedIn, résumé PDF) | "Seafloor. You made it. Say hi." |
 
 - The water color steps darker at each zone boundary, and the zone's accent color lights up on the depth meter as you pass it.
 - Each project card links to its own detail page (see below).
