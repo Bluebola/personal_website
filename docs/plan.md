@@ -19,8 +19,8 @@ Wave C (sequential)                                  P12 launch pass
 | PR | Title | Depends on | Owns (only files it may create or edit) | Review gate |
 | --- | --- | --- | --- | --- |
 | P0 | Scaffold, tooling, CLAUDE.md | trunk | everything at repo root, `src/main.tsx`, `scripts/`, `.github/`, `CLAUDE.md`, `vercel.json` | no |
-| P1 | Content model and page skeleton | P0 | `src/content/**`, `src/pages/Home.tsx`, `src/App.tsx`, every stub file listed in P1 | yes (data shape) |
-| P2 | Visual system | P1 | `src/styles/**`, `src/ui/Panel.*`, `src/ui/GlitchTitle.*` | yes (look) |
+| P1 | Content model and page skeleton | P0 | `src/content/**`, `src/pages/Home.tsx`, `src/App.tsx`, every stub file listed in P1, port config in `playwright.config.ts` and `scripts/perf.mjs` | yes (data shape) |
+| P2 | Visual system | P1 | `src/styles/**`, `src/ui/Panel.*`, `src/ui/GlitchTitle.*`, the `accent` and `water` values in `src/content/zones.ts` | yes (look) |
 | P3 | Descent engine and depth meter | P1 | `src/descent/**` | yes (interaction) |
 | P4 | Surface zone | P1 | `src/zones/Surface.*` | no |
 | P5 | Bio zone | P1 | `src/zones/Shallows.*` | no |
@@ -50,7 +50,7 @@ export interface Zone {
   id: ZoneId;              // also the DOM anchor: /#deep
   label: string;           // "Surface", "Shallows", ...
   depthFrom: number;       // metres, inclusive
-  depthTo: number | null;  // metres, exclusive; null on the last zone
+  depthTo: number;         // metres, exclusive; equals depthFrom on the seafloor
   accent: string;          // CSS color
   water: string;           // background color for this band
   creature: CreatureId;
@@ -116,17 +116,18 @@ Live checks run on `vite preview` in the Orca browser, at both viewports, with s
 - [x] Live: open `/` and `/projects/x` on `vite preview`. Pass when both render the app shell and the console has no errors.
 - [x] Perf: run `npm run perf` and record the empty-app numbers as the first trunk baseline. Fail if initial JS gzip exceeds 70 KB.
   - Baseline measured on P0: JS 65.9 KB gzip, CSS 0 KB, LCP 608 ms, CLS 0, Lighthouse 100.
-- [ ] Operator step outside the repo: connect the GitHub repo to Vercel so each branch gets a preview URL. This plan does not do it for you.
+- [x] Operator step outside the repo: connect the GitHub repo to Vercel so each branch gets a preview URL. This plan does not do it for you.
 
 ## P1. Content model and page skeleton
 
-- [ ] Depends on: P0.
-- [ ] Files: `src/content/{zones,profile,about,experience,projects,contact}.ts`, `src/content/content.test.ts`, `src/App.tsx`, `src/pages/Home.tsx`, and one stub per later slot: `src/descent/{ZoneShell,DepthMeter,useDepth}.tsx`, `src/zones/{Surface,Shallows,Twilight,Deep,Seafloor}.tsx`, `src/ui/{Panel,GlitchTitle,ProjectCard}.tsx`, `src/art/{Creature,Sky,Particles}.tsx`, `src/pages/ProjectPage.tsx`, `src/styles/index.css`.
-- [ ] Change: write the types and placeholder data from the data-shape section. Route `/` to `Home` and `/projects/:slug` to a lazy-loaded `ProjectPage`. `Home` maps over `zones` and renders a `ZoneShell` per zone, with its anchor id, its caption, a `Creature` slot, and its zone component. Mount `DepthMeter` and `Particles` once. Each stub renders plain semantic HTML with its data and no styling.
-- [ ] Result: `/` shows five labelled sections in depth order, each with its caption and placeholder content. `/#deep` scrolls to Projects.
-- [ ] Unit: content tests assert that zones are contiguous and ordered, that project slugs are unique, and that every zone has a caption and an accent.
-- [ ] Live: on `/`, click each anchor link `#surface` through `#seafloor`. Pass when each lands on the matching heading. Open `/projects/<first slug>`. Pass when the stub shows that project's title.
-- [ ] Perf: baseline from trunk, then `npm run perf`. Fail per the shared budget.
+- [x] Depends on: P0.
+- [x] Files: `src/content/{types,zones,profile,about,experience,projects,contact}.ts`, `src/content/content.test.ts`, `public/content/placeholder.svg`, `src/main.tsx`, `src/App.tsx`, `src/pages/Home.tsx`, `e2e/smoke.spec.ts`, and one stub per later slot: `src/descent/{ZoneShell,DepthMeter}.tsx`, `src/descent/useDepth.ts`, `src/zones/{Surface,Shallows,Twilight,Deep,Seafloor}.tsx`, `src/ui/{Panel,GlitchTitle,ProjectCard}.tsx`, `src/art/{Creature,Sky,Particles}.tsx`, `src/pages/ProjectPage.tsx`, `src/styles/index.css`, `playwright.config.ts`, `scripts/perf.mjs`.
+- [x] Change: write the types and placeholder data from the data-shape section. Route `/` to `Home` and `/projects/:slug` to a lazy-loaded `ProjectPage`. `Home` maps over `zones` and renders a `ZoneShell` per zone, with its anchor id, its caption, a `Creature` slot, and its zone component. Mount `DepthMeter` and `Particles` once. Each stub renders plain semantic HTML with its data and no styling. Read the preview port from `PORT` in `playwright.config.ts` and `scripts/perf.mjs`, and set `reuseExistingServer: false`, so parallel worktrees never test each other's server.
+- [x] Result: `/` shows five labelled sections in depth order, each with its caption and placeholder content. `/#deep` scrolls to Projects.
+- [x] Unit: content tests assert that zones are contiguous and ordered, that project slugs are unique, and that every zone has a caption and an accent.
+- [x] Live: on `/`, click each anchor link `#surface` through `#seafloor`. Pass when each lands on the matching heading. Open `/projects/<first slug>`. Pass when the stub shows that project's title.
+- [x] Perf: baseline from trunk, then `npm run perf`. Fail per the shared budget.
+  - Measured: JS 81.0 KB gzip (trunk 65.9 KB, +15.1 KB from React Router), CSS 0 KB, LCP 761 ms, CLS 0, Lighthouse 100. `ProjectPage` is a separate 0.24 KB chunk.
 - [ ] Review gate: the operator approves the data shape before Wave B starts, because every Wave B PR reads it.
 
 ## P2. Visual system
@@ -146,7 +147,7 @@ Live checks run on `vite preview` in the Orca browser, at both viewports, with s
 - [ ] Files: `src/descent/**`.
 - [ ] Change: `useDepth()` returns the current depth in metres and the current zone, computed as described in the data-shape section. `ZoneShell` paints its zone's `water` color, so the background steps darker at each boundary. `DepthMeter` is fixed on screen, shows the depth, lists all five zones like a sonar readout, lights the current zone's accent, and jumps to a zone on click. Jumps animate with smooth scroll and are instant under reduced motion.
 - [ ] Result: scroll from top to bottom and watch the meter count up and the active zone change at each boundary.
-- [ ] Unit: test the depth interpolation as a pure function over fixed section rectangles, including the open-ended last zone.
+- [ ] Unit: test the depth interpolation as a pure function over fixed section rectangles, including the seafloor, which sits at 4000 m and has no band.
 - [ ] Live: at both viewports, scroll to the middle of each zone. Pass when the meter shows a depth inside that zone's range and that zone's legend entry is lit. Click "Seafloor" in the legend. Pass when the Contact heading is in view. Repeat the click with reduced motion emulated. Pass when the jump completes in one frame.
 - [ ] Perf: scroll handling runs in one passive listener with `requestAnimationFrame`. Record a 5-second scroll in a Chrome performance trace. Fail if any frame's main-thread work exceeds 16 ms, plus the shared budget.
 - [ ] Review gate: the operator approves the scroll feel and the meter.
@@ -251,4 +252,4 @@ Live checks run on `vite preview` in the Orca browser, at both viewports, with s
 - Ambient sound toggle. Spec open question, so no PR yet.
 - Creature and caption wording. The captions live in `zones.ts`, so a rewrite is a one-file edit at any time.
 - Logbook blog. The router already accepts more routes, so nothing here blocks it.
-- Depth meter range. The spec says "0 m … 4000 m" in one place and ends the zones at "450 m+" in another. This plan takes the zone table as truth, so the meter tops out near 450 m. Changing it later is a `zones.ts` edit.
+- Depth meter range. Decided: real ocean layers. Surface 0 to 200 m, Shallows 200 to 1000 m, Twilight 1000 to 2000 m, Deep 2000 to 4000 m, Seafloor at 4000 m.
