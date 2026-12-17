@@ -1,0 +1,41 @@
+# Personal website
+
+A single-page portfolio where the visitor dives from the sea surface to the seafloor. Each depth zone holds one section. `spec.md` is the product spec. `docs/plan.md` is the build plan, with one section per PR.
+
+## Stack
+
+- Vite, React 19, and TypeScript. No meta-framework.
+- React Router serves `/` and `/projects/:slug`.
+- Content lives in typed data files under `src/content/`. Components never hold copy.
+- Static deploy on Vercel. `vercel.json` rewrites every path to `/index.html`, so deep links survive a refresh.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Dev server on port 5173. |
+| `npm run check` | Typecheck (`tsc -b`), lint (`oxlint`), and unit tests (`vitest run`). |
+| `npm run e2e` | Builds, serves the build on port 4173, and runs Playwright at 390×844 and 1440×900, including an axe contrast scan. |
+| `npm run perf` | Builds, serves the build, runs Lighthouse with mobile emulation, and fails if a budget fails. Writes `perf-report.json`. |
+
+Run `npx playwright install chromium` once before the first `npm run e2e`.
+
+## Perf budget
+
+`scripts/perf.mjs` holds the budget: initial JS at most 110 KB gzip, CSS at most 30 KB gzip, LCP at most 2500 ms, and CLS at most 0.1. Run `npm run perf` on `main` first and record the baseline in the PR, then run it on your branch.
+
+## File ownership
+
+The plan's PRs run in parallel worktrees. Each PR owns a fixed set of files, listed in the table in `docs/plan.md`.
+
+- Edit only the files your PR owns. If you need another file, stop and land a small PR on `main` first.
+- Only P0 and P1 change `package.json` or `package-lock.json`. Two parallel lockfile edits always conflict.
+- Only the visual-system PR edits global CSS under `src/styles/`. Every other component uses a CSS module next to it.
+- Never edit `src/pages/Home.tsx` after P1. It only assembles the zones from `src/content/zones.ts`.
+
+## Must-haves to keep green
+
+- Mobile and desktop both work.
+- `prefers-reduced-motion: reduce` removes parallax and makes jumps instant.
+- Body text passes axe color-contrast at every depth.
+- Art is lightweight sprites, never video.
