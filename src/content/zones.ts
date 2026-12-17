@@ -48,7 +48,7 @@ export const zones: readonly Zone[] = [
   },
   {
     id: 'deep',
-    label: 'Deep',
+    label: 'Deep Cut',
     depthFrom: 2000,
     depthTo: SEAFLOOR_DEPTH,
     accent: '#a66bff',
