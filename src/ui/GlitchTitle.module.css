@@ -1,0 +1,47 @@
+/* Pink and cyan chromatic split drawn with text-shadow, so the heading text exists once. */
+.title {
+  margin: 0;
+  font-size: clamp(3.75rem, 16vw, 8.5rem);
+  line-height: 0.9;
+  letter-spacing: 0.03em;
+  color: var(--title-ink);
+  text-shadow:
+    -0.05em 0 0 var(--pink),
+    0.05em 0 0 var(--cyan);
+}
+
+/* A short jitter every few seconds. Nothing moves when the visitor asks for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .title {
+    animation: glitch 5s steps(1, end) infinite;
+  }
+}
+
+@keyframes glitch {
+  0%,
+  86%,
+  100% {
+    text-shadow:
+      -0.05em 0 0 var(--pink),
+      0.05em 0 0 var(--cyan);
+    transform: none;
+  }
+  88% {
+    text-shadow:
+      -0.1em 0.02em 0 var(--pink),
+      0.08em -0.02em 0 var(--cyan);
+    transform: translateX(3px);
+  }
+  90% {
+    text-shadow:
+      0.07em 0 0 var(--pink),
+      -0.07em 0.02em 0 var(--cyan);
+    transform: translateX(-2px);
+  }
+  92% {
+    text-shadow:
+      -0.03em -0.02em 0 var(--pink),
+      0.1em 0 0 var(--cyan);
+    transform: none;
+  }
+}
