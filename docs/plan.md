@@ -154,13 +154,13 @@ Live checks run on `vite preview` in the Orca browser, at both viewports, with s
 
 ## P4. Surface zone
 
-- [ ] Depends on: P1.
-- [ ] Files: `src/zones/Surface.*`.
-- [ ] Change: show the name through `GlitchTitle`, the tagline, and a "Begin descent ▼" button that jumps to `#shallows`.
-- [ ] Result: the first screen shows name, tagline, and button above the fold on both viewports.
-- [ ] Unit: a render test asserts that the name and tagline come from `profile.ts`.
-- [ ] Live: load `/` at 390×844. Pass when the button is fully visible without scrolling. Click the button. Pass when the Shallows heading is in view.
-- [ ] Perf: shared budget.
+- [x] Depends on: P1.
+- [x] Files: `src/zones/Surface.*`.
+- [x] Change: show the name through `GlitchTitle`, the tagline, and a "Begin descent ▼" button that jumps to `#shallows`.
+- [x] Result: the first screen shows name, tagline, and button above the fold on both viewports.
+- [x] Unit: a render test asserts that the name and tagline come from `profile.ts`.
+- [x] Live: load `/` at 390×844. Pass when the button is fully visible without scrolling. Click the button. Pass when the Shallows heading is in view. Measured: button at y=405–451 of 844 with scrollY 0; after the click the Shallows heading sits at y=24 (mobile) and y=134 of 900 (desktop).
+- [x] Perf: shared budget. Trunk: JS 81 KB, CSS 0 KB, LCP 766 ms, CLS 0. Branch: JS 81 KB, CSS 0.2 KB, LCP 764 ms, CLS 0.
 
 ## P5. Bio zone
 
