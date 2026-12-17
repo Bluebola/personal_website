@@ -1,0 +1,99 @@
+/* Element-level type and layout. Components keep their own CSS modules; this file only sets
+   what every page shares. Zone sections paint their own water and ink (see ZoneShell). */
+html {
+  background: var(--navy-deep);
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--panel-ink);
+  background: var(--navy-deep);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--pink);
+  color: #000000;
+}
+
+/* Retro terminal type for headings and UI. VT323 has one weight, so no faux bold. */
+h1,
+h2,
+h3,
+nav[aria-label],
+a[href^='#'],
+[aria-label='Stack'] > li {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-synthesis: none;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+}
+
+h1 {
+  font-size: clamp(3rem, 10vw, 5rem);
+}
+
+h2 {
+  font-size: clamp(2.25rem, 6vw, 3rem);
+  text-transform: uppercase;
+}
+
+h3 {
+  font-size: 1.75rem;
+}
+
+/* The depth meter reads like a sonar console. VT323 runs small, so it needs a larger size. */
+nav[aria-label] {
+  font-size: 1.125rem;
+  line-height: 1.15;
+  box-shadow: 0 2px 0 var(--cyan), 0 4px 16px var(--cyan-glow);
+}
+
+a {
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 2px;
+}
+
+a[href^='#'] {
+  font-size: 1.25rem;
+}
+
+nav[aria-label] a[href^='#'] {
+  font-size: inherit;
+}
+
+/* Zone bands: content sits in one centred column, with room to breathe between bands. */
+main > section[id] {
+  padding-inline: max(1rem, calc((100% - 62rem) / 2));
+  padding-bottom: 4rem;
+}
+
+main > section[id] > h2 {
+  margin: 3rem 0 0.25rem;
+}
+
+/* The zone caption under each heading reads like a terminal status line. */
+main > section[id] > h2 + p {
+  margin: 0 0 2rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+/* Tech stack tags: small pixel chips. */
+[aria-label='Stack'] > li {
+  padding: 0 0.5rem;
+  border: 2px solid currentColor;
+  font-size: 1.125rem;
+  line-height: 1.4;
+}

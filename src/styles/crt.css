@@ -1,0 +1,9 @@
+/* Faint CRT scanlines over the whole screen. Static, decorative, and never in the way of a click. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.08) 0 1px, transparent 1px 3px);
+}

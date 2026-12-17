@@ -1,0 +1,34 @@
+/* A dark navy box with a glowing cyan pixel border. The four offset shadows draw the border
+   and leave each corner pixel empty, which gives the stepped pixel-art corner. */
+.panel,
+main > section[id] article {
+  background: var(--panel-bg);
+  color: var(--panel-ink);
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 0 var(--cyan),
+    0 var(--px) 0 0 var(--cyan),
+    calc(-1 * var(--px)) 0 0 0 var(--cyan),
+    var(--px) 0 0 0 var(--cyan),
+    inset 0 0 0 2px rgb(45 226 230 / 0.18),
+    0 0 20px 6px var(--cyan-glow);
+}
+
+.panel {
+  max-width: 44rem;
+  /* Left-aligned with the zone heading; the margin keeps the pixel border off the edge. */
+  margin: 0.5rem var(--px) 1.5rem;
+  padding: 1.25rem 1.5rem;
+}
+
+main > section[id] article {
+  border: 0;
+  padding: 1.25rem;
+}
+
+:is(.panel, main > section[id] article) a {
+  color: var(--cyan);
+}
+
+:is(.panel, main > section[id] article) a:hover {
+  color: var(--pink);
+}

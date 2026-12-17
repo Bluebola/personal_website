@@ -132,13 +132,16 @@ Live checks run on `vite preview` in the Orca browser, at both viewports, with s
 
 ## P2. Visual system
 
-- [ ] Depends on: P1.
-- [ ] Files: `src/styles/**`, `src/ui/Panel.*`, `src/ui/GlitchTitle.*`. P0 already installed `@fontsource/vt323` and `@fontsource-variable/atkinson-hyperlegible-next`.
-- [ ] Change: add color tokens for sky, teal, and navy plus the cyan and pink accents. Set VT323 for headings and UI and the body font for prose. `Panel` becomes a dark navy box with a glowing cyan pixel border. `GlitchTitle` gets the pink and cyan chromatic split. Add a faint scanline overlay that ignores pointer events.
-- [ ] Result: every section uses the retro type, and panels and the title look like the spec.
-- [ ] Unit: a render test asserts that `GlitchTitle` keeps its text readable to screen readers once, not three times.
-- [ ] Live: screenshot `/` at both viewports. Pass when the title shows a visible pink and cyan offset and body text uses the body font. With reduced motion emulated, pass when the title does not animate.
-- [ ] Perf: fail per the shared budget. Fonts must use `font-display: swap`, and LCP must not regress more than 200 ms over trunk.
+- [x] Depends on: P1.
+- [x] Files: `src/styles/**`, `src/ui/Panel.*`, `src/ui/GlitchTitle.*`. P0 already installed `@fontsource/vt323` and `@fontsource-variable/atkinson-hyperlegible-next`.
+- [x] Change: add color tokens for sky, teal, and navy plus the cyan and pink accents. Set VT323 for headings and UI and the body font for prose. `Panel` becomes a dark navy box with a glowing cyan pixel border. `GlitchTitle` gets the pink and cyan chromatic split. Add a faint scanline overlay that ignores pointer events.
+- [x] Result: every section uses the retro type, and panels and the title look like the spec.
+- [x] Unit: a render test asserts that `GlitchTitle` keeps its text readable to screen readers once, not three times.
+  - Measured: `src/ui/GlitchTitle.test.tsx` finds one heading named by the title, and the rendered text appears once.
+- [x] Live: screenshot `/` at both viewports. Pass when the title shows a visible pink and cyan offset and body text uses the body font. With reduced motion emulated, pass when the title does not animate.
+  - Measured by `e2e/p2-look.spec.ts` at 390×844 and 1440×900 on `vite preview`: the title screenshot holds more than 200 pink and more than 200 cyan pixels; headings compute to VT323 and panel prose to Atkinson Hyperlegible Next, both loaded with `font-display: swap`; under reduced motion the page runs no animations and two title screenshots 1 s apart match; a click at the centre of "Begin descent" hits the link through the scanline overlay. All 90 e2e tests pass, including every axe contrast scan.
+- [x] Perf: fail per the shared budget. Fonts must use `font-display: swap`, and LCP must not regress more than 200 ms over trunk.
+  - Measured: trunk JS 82.9 KB gzip, CSS 1.2 KB, LCP 762 ms, CLS 0. Branch JS 82.9 KB, CSS 2.6 KB, LCP 757–758 ms, CLS 0–0.001. Lighthouse LCP on this machine is bimodal on trunk and branch alike (about 760 ms or about 1400 ms per run), so compare runs in the same mode. A size-adjusted local fallback for VT323 keeps the title width the same when the web font swaps in, which took CLS from 0.07 to 0.001.
 - [ ] Review gate: the operator approves the look.
 
 ## P3. Descent engine and depth meter
