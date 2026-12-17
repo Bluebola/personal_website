@@ -1,0 +1,254 @@
+# Portfolio build plan
+
+Goal: ship the single-page "descent" portfolio in `spec.md` as a static Vite + React + TypeScript site on Vercel, built as small PRs that each prove themselves.
+
+Each PR owns a fixed set of files, so the Wave B PRs can run in parallel worktrees without merge conflicts. P1 creates every shared file once, with a stub in each slot. Each later PR then replaces only its own stubs.
+
+## Landing order and dependencies
+
+```
+Wave A (sequential)    P0 scaffold ──► P1 content model + page skeleton
+                                              │
+Wave B (parallel,      ┌──────┬──────┬──────┬─┴────┬──────┬──────┬──────┬──────┬──────┐
+ each branches         P2     P3     P4     P5     P6     P7     P8     P9     P10    P11
+ from trunk after P1)  look   descent surface bio  work   projects contact detail sprites motion
+                       └──────┴──────┴──────┴──────┴──┬───┴──────┴──────┴──────┴──────┘
+Wave C (sequential)                                  P12 launch pass
+```
+
+| PR | Title | Depends on | Owns (only files it may create or edit) | Review gate |
+| --- | --- | --- | --- | --- |
+| P0 | Scaffold, tooling, CLAUDE.md | trunk | everything at repo root, `src/main.tsx`, `scripts/`, `.github/`, `CLAUDE.md`, `vercel.json` | no |
+| P1 | Content model and page skeleton | P0 | `src/content/**`, `src/pages/Home.tsx`, `src/App.tsx`, every stub file listed in P1 | yes (data shape) |
+| P2 | Visual system | P1 | `src/styles/**`, `src/ui/Panel.*`, `src/ui/GlitchTitle.*` | yes (look) |
+| P3 | Descent engine and depth meter | P1 | `src/descent/**` | yes (interaction) |
+| P4 | Surface zone | P1 | `src/zones/Surface.*` | no |
+| P5 | Bio zone | P1 | `src/zones/Shallows.*` | no |
+| P6 | Experience timeline zone | P1 | `src/zones/Twilight.*` | no |
+| P7 | Projects zone cards | P1 | `src/zones/Deep.*`, `src/ui/ProjectCard.*` | yes (interaction) |
+| P8 | Contact zone | P1 | `src/zones/Seafloor.*`, `public/resume.pdf` | no |
+| P9 | Project detail pages | P1 | `src/pages/ProjectPage.*` | yes (interaction) |
+| P10 | Pixel art sprites | P1 | `src/art/Creature.*`, `src/art/Sky.*`, `public/sprites/**` | yes (look) |
+| P11 | Particles and parallax | P1 | `src/art/Particles.*`, `src/art/parallax.css` | yes (interaction) |
+| P12 | Launch pass | P2–P11 | any file, scoped to fixes found by the audit | yes |
+
+Rules every PR follows. P0 writes them into `CLAUDE.md`.
+
+- Edit only the files in your row. If you need a file outside it, stop and land a small trunk PR first.
+- Only P0 and P1 change `package.json` or the lockfile. Two parallel lockfile edits always conflict.
+- Only P2 edits global CSS. Every other PR uses a CSS module next to its component.
+- Content text lives in `src/content/*.ts`. A component never holds copy.
+
+## Data shape (settled in P1)
+
+`src/content/zones.ts` is the one source of truth for depth. The depth meter, the background color, the anchors, and the zone order all read it.
+
+```ts
+export type ZoneId = 'surface' | 'shallows' | 'twilight' | 'deep' | 'seafloor';
+
+export interface Zone {
+  id: ZoneId;              // also the DOM anchor: /#deep
+  label: string;           // "Surface", "Shallows", ...
+  depthFrom: number;       // metres, inclusive
+  depthTo: number | null;  // metres, exclusive; null on the last zone
+  accent: string;          // CSS color
+  water: string;           // background color for this band
+  creature: CreatureId;
+  caption: string;         // "Surface. Still got signal."
+}
+
+export const zones: readonly Zone[]; // ordered top to bottom
+```
+
+The other content files:
+
+```ts
+// profile.ts   (read by P4)
+{ name: string; tagline: string }
+
+// about.ts     (read by P5)
+{ paragraphs: string[]; portrait?: ImageRef }
+
+// experience.ts (read by P6)
+interface Job { org: string; role: string; start: YearMonth; end: YearMonth | 'present'; summary: string; highlights: string[] }
+
+// projects.ts  (read by P7 and P9)
+interface Project {
+  slug: string;            // unique; a unit test enforces it
+  title: string; summary: string; stack: string[];
+  links: { repo?: string; demo?: string };
+  cover: ImageRef;
+  detail: { problem: string; role: string; decisions: string[]; screenshots: ImageRef[] };
+}
+
+// contact.ts   (read by P8)
+{ email: string; github: string; linkedin: string; resumeUrl: string }
+```
+
+Depth maps to scroll position per zone. Each zone's section spans its depth band linearly, so `useDepth()` finds the section under the viewport center and interpolates its `depthFrom` and `depthTo`. Variable section heights stay correct on mobile.
+
+## Shared verification
+
+P0 builds the tools that every later PR reruns.
+
+- `npm run check` runs `tsc -b`, `oxlint`, and Vitest.
+- `npm run e2e` runs Playwright against `vite preview` at 390×844 and 1440×900. It includes an axe contrast scan at each zone anchor.
+- `npm run perf` builds, serves the build, and prints four numbers: initial JS gzip KB, initial CSS gzip KB, mobile Lighthouse LCP, and CLS. Chrome is installed at the default path, so Lighthouse runs locally.
+
+Perf budget for every PR. Measure trunk first with `npm run perf` and record the baseline in the PR. The PR fails if any of these is true:
+
+- Initial JS gzip exceeds 110 KB, or grows more than 10 KB over trunk without a stated reason.
+- Mobile Lighthouse LCP exceeds 2.5 s.
+- CLS exceeds 0.1.
+- Total sprite bytes exceed 150 KB (P10 and later).
+
+Live checks run on `vite preview` in the Orca browser, at both viewports, with screenshots attached to the PR. Every PR that ships motion also runs its live check with `prefers-reduced-motion: reduce` emulated.
+
+---
+
+## P0. Scaffold, tooling, CLAUDE.md
+
+- [x] Depends on: trunk (`main`).
+- [x] Files: `package.json`, lockfile, `vite.config.ts`, `tsconfig*.json`, `.oxlintrc.json`, `index.html`, `src/main.tsx`, `src/App.tsx` (placeholder), `playwright.config.ts`, `scripts/perf.mjs`, `.github/workflows/ci.yml`, `vercel.json`, `CLAUDE.md`, `.gitignore`.
+- [x] Change: create the Vite `react-ts` app. Install every runtime and dev dependency the plan needs now: `react-router`, `vitest`, `@testing-library/react`, `@playwright/test`, `@axe-core/playwright`, `lighthouse`, `@fontsource/vt323`, and `@fontsource-variable/atkinson-hyperlegible-next` for body text. Add `vercel.json` with the SPA rewrite to `/index.html`. Add CI that runs `npm run check` and `npm run e2e` on each PR. Write `CLAUDE.md` with the stack, the commands, the file-ownership rules above, and a pointer to this plan.
+- [x] Result: `npm run dev` serves a page that says "Hello from the surface". A refresh on `/projects/anything` serves the app, not a 404.
+- [x] Unit: `npm run check` passes with one smoke test.
+- [x] Live: open `/` and `/projects/x` on `vite preview`. Pass when both render the app shell and the console has no errors.
+- [x] Perf: run `npm run perf` and record the empty-app numbers as the first trunk baseline. Fail if initial JS gzip exceeds 70 KB.
+  - Baseline measured on P0: JS 65.9 KB gzip, CSS 0 KB, LCP 608 ms, CLS 0, Lighthouse 100.
+- [ ] Operator step outside the repo: connect the GitHub repo to Vercel so each branch gets a preview URL. This plan does not do it for you.
+
+## P1. Content model and page skeleton
+
+- [ ] Depends on: P0.
+- [ ] Files: `src/content/{zones,profile,about,experience,projects,contact}.ts`, `src/content/content.test.ts`, `src/App.tsx`, `src/pages/Home.tsx`, and one stub per later slot: `src/descent/{ZoneShell,DepthMeter,useDepth}.tsx`, `src/zones/{Surface,Shallows,Twilight,Deep,Seafloor}.tsx`, `src/ui/{Panel,GlitchTitle,ProjectCard}.tsx`, `src/art/{Creature,Sky,Particles}.tsx`, `src/pages/ProjectPage.tsx`, `src/styles/index.css`.
+- [ ] Change: write the types and placeholder data from the data-shape section. Route `/` to `Home` and `/projects/:slug` to a lazy-loaded `ProjectPage`. `Home` maps over `zones` and renders a `ZoneShell` per zone, with its anchor id, its caption, a `Creature` slot, and its zone component. Mount `DepthMeter` and `Particles` once. Each stub renders plain semantic HTML with its data and no styling.
+- [ ] Result: `/` shows five labelled sections in depth order, each with its caption and placeholder content. `/#deep` scrolls to Projects.
+- [ ] Unit: content tests assert that zones are contiguous and ordered, that project slugs are unique, and that every zone has a caption and an accent.
+- [ ] Live: on `/`, click each anchor link `#surface` through `#seafloor`. Pass when each lands on the matching heading. Open `/projects/<first slug>`. Pass when the stub shows that project's title.
+- [ ] Perf: baseline from trunk, then `npm run perf`. Fail per the shared budget.
+- [ ] Review gate: the operator approves the data shape before Wave B starts, because every Wave B PR reads it.
+
+## P2. Visual system
+
+- [ ] Depends on: P1.
+- [ ] Files: `src/styles/**`, `src/ui/Panel.*`, `src/ui/GlitchTitle.*`. P0 already installed `@fontsource/vt323` and `@fontsource-variable/atkinson-hyperlegible-next`.
+- [ ] Change: add color tokens for sky, teal, and navy plus the cyan and pink accents. Set VT323 for headings and UI and the body font for prose. `Panel` becomes a dark navy box with a glowing cyan pixel border. `GlitchTitle` gets the pink and cyan chromatic split. Add a faint scanline overlay that ignores pointer events.
+- [ ] Result: every section uses the retro type, and panels and the title look like the spec.
+- [ ] Unit: a render test asserts that `GlitchTitle` keeps its text readable to screen readers once, not three times.
+- [ ] Live: screenshot `/` at both viewports. Pass when the title shows a visible pink and cyan offset and body text uses the body font. With reduced motion emulated, pass when the title does not animate.
+- [ ] Perf: fail per the shared budget. Fonts must use `font-display: swap`, and LCP must not regress more than 200 ms over trunk.
+- [ ] Review gate: the operator approves the look.
+
+## P3. Descent engine and depth meter
+
+- [ ] Depends on: P1.
+- [ ] Files: `src/descent/**`.
+- [ ] Change: `useDepth()` returns the current depth in metres and the current zone, computed as described in the data-shape section. `ZoneShell` paints its zone's `water` color, so the background steps darker at each boundary. `DepthMeter` is fixed on screen, shows the depth, lists all five zones like a sonar readout, lights the current zone's accent, and jumps to a zone on click. Jumps animate with smooth scroll and are instant under reduced motion.
+- [ ] Result: scroll from top to bottom and watch the meter count up and the active zone change at each boundary.
+- [ ] Unit: test the depth interpolation as a pure function over fixed section rectangles, including the open-ended last zone.
+- [ ] Live: at both viewports, scroll to the middle of each zone. Pass when the meter shows a depth inside that zone's range and that zone's legend entry is lit. Click "Seafloor" in the legend. Pass when the Contact heading is in view. Repeat the click with reduced motion emulated. Pass when the jump completes in one frame.
+- [ ] Perf: scroll handling runs in one passive listener with `requestAnimationFrame`. Record a 5-second scroll in a Chrome performance trace. Fail if any frame's main-thread work exceeds 16 ms, plus the shared budget.
+- [ ] Review gate: the operator approves the scroll feel and the meter.
+
+## P4. Surface zone
+
+- [ ] Depends on: P1.
+- [ ] Files: `src/zones/Surface.*`.
+- [ ] Change: show the name through `GlitchTitle`, the tagline, and a "Begin descent ▼" button that jumps to `#shallows`.
+- [ ] Result: the first screen shows name, tagline, and button above the fold on both viewports.
+- [ ] Unit: a render test asserts that the name and tagline come from `profile.ts`.
+- [ ] Live: load `/` at 390×844. Pass when the button is fully visible without scrolling. Click the button. Pass when the Shallows heading is in view.
+- [ ] Perf: shared budget.
+
+## P5. Bio zone
+
+- [ ] Depends on: P1.
+- [ ] Files: `src/zones/Shallows.*`.
+- [ ] Change: render `about.ts` paragraphs and the optional portrait inside a `Panel`.
+- [ ] Result: the Shallows zone reads as a short about-me panel.
+- [ ] Unit: a render test asserts one paragraph element per entry in `about.ts`.
+- [ ] Live: screenshot both viewports. Pass when the panel has no horizontal overflow at 390 px and the axe scan reports no contrast violations in the zone.
+- [ ] Perf: shared budget. A portrait, if present, uses `loading="lazy"` and explicit dimensions.
+
+## P6. Experience timeline zone
+
+- [ ] Depends on: P1.
+- [ ] Files: `src/zones/Twilight.*`.
+- [ ] Change: render `experience.ts` as a vertical timeline, newest first, with role, org, dates, and highlights.
+- [ ] Result: the Twilight zone shows each job as a node on a line.
+- [ ] Unit: a render test asserts newest-first order and that `'present'` renders as "Present".
+- [ ] Live: screenshot both viewports. Pass when the timeline stacks into one column at 390 px with no overflow, and the axe scan passes.
+- [ ] Perf: shared budget.
+
+## P7. Projects zone cards
+
+- [ ] Depends on: P1.
+- [ ] Files: `src/zones/Deep.*`, `src/ui/ProjectCard.*`.
+- [ ] Change: render one card per project with title, stack, links, and cover image. The card links to `/projects/<slug>`. The repo and demo links open in a new tab.
+- [ ] Result: the Deep zone shows a grid of cards that lead to detail pages.
+- [ ] Unit: a render test asserts one card per project and each card's href.
+- [ ] Live: click the first card. Pass when the URL is `/projects/<first slug>`. Press Back. Pass when the Projects zone is in view. Tab through the cards with the keyboard. Pass when each card shows a visible focus ring.
+- [ ] Perf: shared budget. Cover images use `loading="lazy"` and explicit dimensions, so CLS stays under 0.1.
+- [ ] Review gate: the operator approves the card interaction.
+
+## P8. Contact zone
+
+- [ ] Depends on: P1.
+- [ ] Files: `src/zones/Seafloor.*`, `public/resume.pdf` (placeholder until P12).
+- [ ] Change: render email as a `mailto:` link, GitHub, LinkedIn, and a résumé download link from `contact.ts`.
+- [ ] Result: the seafloor ends the page with four working contact links.
+- [ ] Unit: a render test asserts each href matches `contact.ts`.
+- [ ] Live: click the résumé link. Pass when the PDF returns HTTP 200 from `vite preview`. Pass when nothing renders below the seafloor.
+- [ ] Perf: shared budget.
+
+## P9. Project detail pages
+
+- [ ] Depends on: P1.
+- [ ] Files: `src/pages/ProjectPage.*`.
+- [ ] Change: render problem, role, decisions, stack, screenshots, and links from the project's entry in `projects.ts`, in deep-water style. An unknown slug shows a "Nothing down here" page with a link home. "▲ Resurface" links to `/#deep`.
+- [ ] Result: every project has its own page, generated from the same data as the cards.
+- [ ] Unit: render tests cover a known slug and an unknown slug.
+- [ ] Live: open `/projects/<slug>` directly with a hard refresh on `vite preview`. Pass when the page renders. Click "▲ Resurface". Pass when the home page loads scrolled to Projects. Open `/projects/nope`. Pass when the not-found page renders.
+- [ ] Perf: the detail page is a separate chunk. Fail if `/` loads the `ProjectPage` chunk, plus the shared budget.
+- [ ] Review gate: the operator approves the page flow.
+
+## P10. Pixel art sprites
+
+- [ ] Depends on: P1.
+- [ ] Files: `src/art/Creature.*`, `src/art/Sky.*`, `public/sprites/**`.
+- [ ] Change: draw original pixel sprites for the sky, clouds, and sun, and one creature per zone: jellyfish, sardine school, tube worm, anglerfish, treasure chest. Render with `image-rendering: pixelated`. Sprites are decorative and use `alt=""`.
+- [ ] Result: each zone shows its creature, and the surface shows the pixel sky.
+- [ ] Unit: a test asserts that every `CreatureId` in `zones.ts` has a sprite file.
+- [ ] Live: screenshot each zone at both viewports. Pass when each creature is visible and does not cover body text.
+- [ ] Perf: fail if total sprite bytes exceed 150 KB, plus the shared budget.
+- [ ] Review gate: the operator approves the art.
+
+## P11. Particles and parallax
+
+- [ ] Depends on: P1.
+- [ ] Files: `src/art/Particles.*`, `src/art/parallax.css`.
+- [ ] Change: add bubbles near the surface and marine snow deeper down, drawn with CSS on a fixed layer. Add parallax to the `.creature-layer` class that P1's `ZoneShell` stub puts on the creature slot. Use CSS scroll-driven animations where the browser supports them, and leave elements static where it does not. Reduced motion removes both effects.
+- [ ] Result: the water feels alive while you scroll, and nothing moves under reduced motion.
+- [ ] Unit: none useful. The live checks carry this PR.
+- [ ] Live: scroll each zone in Chrome. Pass when creature slots move at a different rate from the text. With reduced motion emulated, pass when two screenshots taken 1 s apart are identical. In Firefox, pass when the page renders with static creatures and no console errors.
+- [ ] Perf: the 5-second scroll trace from P3 shows no frame over 16 ms, plus the shared budget.
+- [ ] Review gate: the operator approves the motion.
+
+## P12. Launch pass
+
+- [ ] Depends on: P2 through P11 merged.
+- [ ] Files: content files, `index.html` meta and Open Graph tags, favicon, plus fixes the audit finds.
+- [ ] Change: replace placeholder content with real content from the operator. Run the full e2e and axe suite at every zone. Fix anything that fails.
+- [ ] Result: the production Vercel URL serves the finished site.
+- [ ] Unit: `npm run check` passes.
+- [ ] Live: run every live scenario from P3 through P11 on the Vercel preview URL at both viewports. Pass when all pass.
+- [ ] Perf: `npm run perf` against the preview URL. Pass when mobile LCP is at most 2.5 s, CLS is at most 0.1, and initial JS gzip is at most 110 KB.
+- [ ] Review gate: the operator approves before the production deploy.
+
+## Out of scope until the operator decides
+
+- Ambient sound toggle. Spec open question, so no PR yet.
+- Creature and caption wording. The captions live in `zones.ts`, so a rewrite is a one-file edit at any time.
+- Logbook blog. The router already accepts more routes, so nothing here blocks it.
+- Depth meter range. The spec says "0 m … 4000 m" in one place and ends the zones at "450 m+" in another. This plan takes the zone table as truth, so the meter tops out near 450 m. Changing it later is a `zones.ts` edit.
