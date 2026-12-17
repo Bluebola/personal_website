@@ -198,13 +198,14 @@ Live checks run on `vite preview` in the Orca browser, at both viewports, with s
 
 ## P8. Contact zone
 
-- [ ] Depends on: P1.
-- [ ] Files: `src/zones/Seafloor.*`, `public/resume.pdf` (placeholder until P12).
-- [ ] Change: render email as a `mailto:` link, GitHub, LinkedIn, and a résumé download link from `contact.ts`.
-- [ ] Result: the seafloor ends the page with four working contact links.
-- [ ] Unit: a render test asserts each href matches `contact.ts`.
-- [ ] Live: click the résumé link. Pass when the PDF returns HTTP 200 from `vite preview`. Pass when nothing renders below the seafloor.
-- [ ] Perf: shared budget.
+- [x] Depends on: P1.
+- [x] Files: `src/zones/Seafloor.*`, `public/resume.pdf` (placeholder until P12).
+- [x] Change: render email as a `mailto:` link, GitHub, LinkedIn, and a résumé download link from `contact.ts`.
+- [x] Result: the seafloor ends the page with four working contact links.
+- [x] Unit: a render test asserts each href matches `contact.ts`.
+- [x] Live: click the résumé link. Pass when the PDF returns HTTP 200 from `vite preview`. Pass when nothing renders below the seafloor.
+- [x] Perf: shared budget.
+  - Trunk: JS 81.5 KB gzip, CSS 0.5 KB, LCP 764 ms, CLS 0, Lighthouse 100. P8: JS 81.6 KB, CSS 0.6 KB, LCP 764 ms, CLS 0, Lighthouse 100.
 
 ## P9. Project detail pages
 

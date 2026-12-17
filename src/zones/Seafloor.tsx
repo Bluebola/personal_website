@@ -1,19 +1,28 @@
-import { contact } from '../content/contact.ts'
+import { contact as contactContent, type Contact } from '../content/contact.ts'
+import styles from './Seafloor.module.css'
 
-export function Seafloor() {
+const external = { target: '_blank', rel: 'noopener noreferrer' } as const
+
+export function Seafloor({ contact = contactContent }: { contact?: Contact }) {
   return (
-    <ul>
+    <ul className={styles.links}>
       <li>
         <a href={`mailto:${contact.email}`}>{contact.email}</a>
       </li>
       <li>
-        <a href={contact.github}>GitHub</a>
+        <a href={contact.github} {...external}>
+          GitHub
+        </a>
       </li>
       <li>
-        <a href={contact.linkedin}>LinkedIn</a>
+        <a href={contact.linkedin} {...external}>
+          LinkedIn
+        </a>
       </li>
       <li>
-        <a href={contact.resumeUrl}>Résumé</a>
+        <a href={contact.resumeUrl} download>
+          Résumé (PDF)
+        </a>
       </li>
     </ul>
   )
