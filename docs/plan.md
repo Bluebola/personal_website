@@ -213,13 +213,13 @@ Live checks run on `vite preview` in the Orca browser, at both viewports, with s
 
 ## P9. Project detail pages
 
-- [ ] Depends on: P1.
-- [ ] Files: `src/pages/ProjectPage.*`.
-- [ ] Change: render problem, role, decisions, stack, screenshots, and links from the project's entry in `projects.ts`, in deep-water style. An unknown slug shows a "Nothing down here" page with a link home. "▲ Resurface" links to `/#deep`.
-- [ ] Result: every project has its own page, generated from the same data as the cards.
-- [ ] Unit: render tests cover a known slug and an unknown slug.
-- [ ] Live: open `/projects/<slug>` directly with a hard refresh on `vite preview`. Pass when the page renders. Click "▲ Resurface". Pass when the home page loads scrolled to Projects. Open `/projects/nope`. Pass when the not-found page renders.
-- [ ] Perf: the detail page is a separate chunk. Fail if `/` loads the `ProjectPage` chunk, plus the shared budget.
+- [x] Depends on: P1.
+- [x] Files: `src/pages/ProjectPage.*`.
+- [x] Change: render problem, role, decisions, stack, screenshots, and links from the project's entry in `projects.ts`, in deep-water style. An unknown slug shows a "Nothing down here" page with a link home. "▲ Resurface" links to `/#deep`.
+- [x] Result: every project has its own page, generated from the same data as the cards.
+- [x] Unit: render tests cover a known slug and an unknown slug.
+- [x] Live: open `/projects/<slug>` directly with a hard refresh on `vite preview`. Pass when the page renders. Click "▲ Resurface". Pass when the home page loads scrolled to Projects. Open `/projects/nope`. Pass when the not-found page renders. Measured: all three pass at 390×844 and 1440×900.
+- [x] Perf: the detail page is a separate chunk. Fail if `/` loads the `ProjectPage` chunk, plus the shared budget. Measured: `/` requests no `ProjectPage` chunk (e2e); JS 81.6 KB (trunk 81.5), CSS 0.5 KB, LCP 760 ms (trunk 763), CLS 0.
 - [ ] Review gate: the operator approves the page flow.
 
 ## P10. Pixel art sprites

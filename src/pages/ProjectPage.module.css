@@ -1,0 +1,41 @@
+/* Minimal deep-water layout only: dark water, light text, one readable column. P2 owns the look. */
+.page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 1.5rem 1rem 4rem;
+  background: var(--water);
+  color: #f2f4f8;
+}
+
+.column {
+  max-width: 44rem;
+  margin: 0 auto;
+  overflow-wrap: anywhere;
+}
+
+.link {
+  color: #f2f4f8;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+.stack,
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.screenshots {
+  display: grid;
+  gap: 1rem;
+}
+
+.screenshot {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
