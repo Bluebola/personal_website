@@ -143,13 +143,15 @@ Live checks run on `vite preview` in the Orca browser, at both viewports, with s
 
 ## P3. Descent engine and depth meter
 
-- [ ] Depends on: P1.
-- [ ] Files: `src/descent/**`.
-- [ ] Change: `useDepth()` returns the current depth in metres and the current zone, computed as described in the data-shape section. `ZoneShell` paints its zone's `water` color, so the background steps darker at each boundary. `DepthMeter` is fixed on screen, shows the depth, lists all five zones like a sonar readout, lights the current zone's accent, and jumps to a zone on click. Jumps animate with smooth scroll and are instant under reduced motion.
-- [ ] Result: scroll from top to bottom and watch the meter count up and the active zone change at each boundary.
-- [ ] Unit: test the depth interpolation as a pure function over fixed section rectangles, including the seafloor, which sits at 4000 m and has no band.
-- [ ] Live: at both viewports, scroll to the middle of each zone. Pass when the meter shows a depth inside that zone's range and that zone's legend entry is lit. Click "Seafloor" in the legend. Pass when the Contact heading is in view. Repeat the click with reduced motion emulated. Pass when the jump completes in one frame.
-- [ ] Perf: scroll handling runs in one passive listener with `requestAnimationFrame`. Record a 5-second scroll in a Chrome performance trace. Fail if any frame's main-thread work exceeds 16 ms, plus the shared budget.
+- [x] Depends on: P1.
+- [x] Files: `src/descent/**`.
+- [x] Change: `useDepth()` returns the current depth in metres and the current zone, computed as described in the data-shape section. `ZoneShell` paints its zone's `water` color, so the background steps darker at each boundary. `DepthMeter` is fixed on screen, shows the depth, lists all five zones like a sonar readout, lights the current zone's accent, and jumps to a zone on click. Jumps animate with smooth scroll and are instant under reduced motion.
+- [x] Result: scroll from top to bottom and watch the meter count up and the active zone change at each boundary.
+- [x] Unit: test the depth interpolation as a pure function over fixed section rectangles, including the seafloor, which sits at 4000 m and has no band.
+- [x] Live: at both viewports, scroll to the middle of each zone. Pass when the meter shows a depth inside that zone's range and that zone's legend entry is lit. Click "Seafloor" in the legend. Pass when the Contact heading is in view. Repeat the click with reduced motion emulated. Pass when the jump completes in one frame.
+  - Measured at 390×844 and 1440×900 by `e2e/p3-descent.spec.ts`: each zone lit with a depth in its band, Seafloor click glides (not at target after one frame) and lands on the Contact heading at 4000 m, reduced-motion click lands in one frame. The placeholder page scrolls only 215–343 px, so "middle of a zone" means the scroll position as far through the page as the zone's middle.
+- [x] Perf: scroll handling runs in one passive listener with `requestAnimationFrame`. Record a 5-second scroll in a Chrome performance trace. Fail if any frame's main-thread work exceeds 16 ms, plus the shared budget.
+  - Measured: JS 81.9 KB gzip (trunk 81.0), CSS 0.6 KB (trunk 0), CLS 0 (trunk 0), Lighthouse 100. Simulated LCP 1402–1467 ms (trunk 764); with real DevTools throttling LCP is 2068–2130 ms on the branch against 2104–2140 ms on trunk, so the simulated rise is a Lantern artifact. Scroll trace, 5 s of wheel scrolling: longest main-thread task 1.6 ms at 390×844 and 2.0 ms at 1440×900, none over 16 ms.
 - [ ] Review gate: the operator approves the scroll feel and the meter.
 
 ## P4. Surface zone
