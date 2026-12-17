@@ -1,0 +1,19 @@
+.bio {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  max-width: 40rem;
+  margin-inline: auto;
+}
+
+.portrait {
+  flex: 0 0 auto;
+  max-width: min(100%, 10rem);
+  height: auto;
+}
+
+.text {
+  flex: 1 1 16rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

@@ -164,13 +164,14 @@ Live checks run on `vite preview` in the Orca browser, at both viewports, with s
 
 ## P5. Bio zone
 
-- [ ] Depends on: P1.
-- [ ] Files: `src/zones/Shallows.*`.
-- [ ] Change: render `about.ts` paragraphs and the optional portrait inside a `Panel`.
-- [ ] Result: the Shallows zone reads as a short about-me panel.
-- [ ] Unit: a render test asserts one paragraph element per entry in `about.ts`.
-- [ ] Live: screenshot both viewports. Pass when the panel has no horizontal overflow at 390 px and the axe scan reports no contrast violations in the zone.
-- [ ] Perf: shared budget. A portrait, if present, uses `loading="lazy"` and explicit dimensions.
+- [x] Depends on: P1.
+- [x] Files: `src/zones/Shallows.*`.
+- [x] Change: render `about.ts` paragraphs and the optional portrait inside a `Panel`.
+- [x] Result: the Shallows zone reads as a short about-me panel.
+- [x] Unit: a render test asserts one paragraph element per entry in `about.ts`.
+- [x] Live: screenshot both viewports. Pass when the panel has no horizontal overflow at 390 px and the axe scan reports no contrast violations in the zone.
+- [x] Perf: shared budget. A portrait, if present, uses `loading="lazy"` and explicit dimensions.
+  - Measured: JS 81.2 KB gzip (trunk 81.0 KB), CSS 0.2 KB (trunk 0 KB), LCP 766 ms (trunk 765 ms), CLS 0, Lighthouse 100. No portrait in `about.ts` yet; a unit test covers the lazy, sized `<img>`.
 
 ## P6. Experience timeline zone
 
