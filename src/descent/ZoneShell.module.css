@@ -1,6 +1,9 @@
 /* Each band paints its own water. flow-root keeps child margins inside the band,
-   so the colors meet with no gap. */
+   so the colors meet with no gap. The section is the positioning context for its pixel art,
+   and clips any of it that would spill past the band. */
 .shell {
+  position: relative;
+  overflow: clip;
   display: flow-root;
   background-color: var(--water);
   color: var(--ink);

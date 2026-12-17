@@ -1,0 +1,121 @@
+/* The sky sits in the surface zone. Pieces are placed against the zone section, clear of the
+   heading, title, tagline, and button; e2e/p10-sprites.spec.ts checks that at both viewports.
+   --s is one sprite pixel in CSS px. */
+
+.sky {
+  display: contents;
+}
+
+.sun {
+  --s: 3;
+  --frame-time: 1.6s;
+  top: 5.75rem;
+  right: 1rem;
+}
+
+.cloudBig {
+  --s: 3;
+  top: 9.75rem;
+  right: 1rem;
+}
+
+.cloudMid {
+  --s: 2;
+  top: 14.5rem;
+  right: 1.25rem;
+}
+
+.cloudSmall {
+  --s: 2;
+  top: 6.5rem;
+  right: 6.5rem;
+}
+
+.cloudSmall2 {
+  --s: 2;
+  display: none;
+}
+
+/* Waves along the bottom 4rem of the surface zone, then water fading into the shallows.
+   #3fb0df matches the last row of public/sprites/wave.svg (WATER in scripts/sprites/sprites.ts). */
+.waterline {
+  --s: 3;
+  position: absolute;
+  inset: auto 0 0;
+  height: 4rem;
+  pointer-events: none;
+  background:
+    url('/sprites/wave.svg') 0 0 / calc(16px * var(--s)) calc(6px * var(--s)) repeat-x,
+    linear-gradient(to bottom, transparent calc(5px * var(--s)), #3fb0df calc(5px * var(--s)), var(--below));
+  image-rendering: pixelated;
+}
+
+@media (min-width: 75rem) {
+  .sun {
+    --s: 5;
+    top: 6rem;
+    right: 6%;
+  }
+
+  .cloudBig {
+    --s: 5;
+    top: 12rem;
+    right: 17%;
+  }
+
+  .cloudMid {
+    --s: 4;
+    top: 20rem;
+    right: 4%;
+  }
+
+  .cloudSmall {
+    --s: 3;
+    top: 8rem;
+    right: 22%;
+  }
+
+  .cloudSmall2 {
+    --s: 4;
+    display: block;
+    top: 26rem;
+    right: 12%;
+  }
+
+  .waterline {
+    --s: 4;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cloudBig,
+  .cloudMid,
+  .cloudSmall,
+  .cloudSmall2 {
+    animation: drift 12s steps(4) infinite alternate;
+  }
+
+  .cloudMid,
+  .cloudSmall2 {
+    animation-duration: 9s;
+    animation-direction: alternate-reverse;
+  }
+
+  .waterline {
+    animation: roll 4s steps(16) infinite;
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(calc(-4px * var(--s)));
+  }
+}
+
+@keyframes roll {
+  to {
+    background-position:
+      calc(16px * var(--s)) 0,
+      0 0;
+  }
+}

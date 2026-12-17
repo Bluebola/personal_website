@@ -1,0 +1,292 @@
+/* Pixel art placement. Every piece is absolutely placed against its zone section (ZoneShell makes
+   the section the positioning context) in spots text never reaches:
+   - phones and tablets: the space right of the zone heading, and the 4rem band under the content;
+   - wide screens (75rem and up): the gutters outside the 62rem content column, and the bottom band.
+   e2e/p10-sprites.spec.ts fails if any piece touches text at 390x844 or 1440x900.
+   --s is the size of one sprite pixel in CSS px. */
+
+.scene {
+  display: contents;
+}
+
+.sprite {
+  position: absolute;
+  z-index: 1;
+  display: block;
+  width: calc(var(--w) * var(--s) * 1px);
+  height: calc(var(--h) * var(--s) * 1px);
+  pointer-events: none;
+}
+
+/* The image box is one frame; cover scales the strip to the box height, so the box shows
+   exactly one frame, and object-position picks which. Nothing overflows the box. */
+.strip {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 0 0;
+  image-rendering: pixelated;
+}
+
+/* ---- Jellyfish: under the waterline at the bottom of the surface ---- */
+.jellyBig {
+  --s: 3;
+  --frame-time: 1.6s;
+  right: 1.5rem;
+  bottom: 0.125rem;
+}
+
+.jellySmall {
+  --s: 2;
+  --frame-time: 1.3s;
+  left: 46%;
+  bottom: 0.5rem;
+}
+
+/* ---- Sardines: a loose school; each fish keeps its own place, flick, and bob ---- */
+.school {
+  position: absolute;
+  z-index: 1;
+  width: calc(56px * var(--s));
+  height: calc(28px * var(--s));
+  pointer-events: none;
+}
+
+.schoolMain {
+  --s: 3;
+  top: 0.25rem;
+  right: 0.75rem;
+}
+
+.schoolFar {
+  --s: 2;
+  display: none;
+}
+
+.fish {
+  --frame-time: 0.5s;
+  left: calc(var(--x) * var(--s) * 1px);
+  top: calc(var(--y) * var(--s) * 1px);
+}
+
+/* ---- Tube worms: a cluster on a rock ---- */
+.wormsMain {
+  --s: 3;
+  --frame-time: 2.4s;
+  top: 0.5rem;
+  right: 1rem;
+}
+
+.wormsFar {
+  --s: 2;
+  --frame-time: 2s;
+  display: none;
+}
+
+/* ---- Anglerfish: the lure glows pink ---- */
+.angler {
+  --s: 3;
+  position: absolute;
+  z-index: 1;
+  top: 0.75rem;
+  right: 1rem;
+  width: calc(26px * var(--s));
+  height: calc(17px * var(--s));
+  pointer-events: none;
+}
+
+.anglerBody {
+  --frame-time: 2.8s;
+  left: 0;
+  top: 0;
+}
+
+/* Centred on the lure bulb, which sits at sprite pixel (1.5, 1.5). */
+.lureGlow {
+  position: absolute;
+  z-index: 2;
+  left: calc(-2.5px * var(--s));
+  top: calc(-2.5px * var(--s));
+  width: calc(8px * var(--s));
+  height: calc(8px * var(--s));
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 63 164 / 0.75), rgb(255 63 164 / 0.25) 45%, rgb(255 63 164 / 0) 70%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+/* ---- Seafloor: the zone ends on a sand floor; the chest and seaweed stand on it ---- */
+.scene {
+  /* Size of one floor pixel. Pieces stand two floor rows down, in the sand's uneven top. */
+  --floor-s: 3;
+  --floor-top: calc(5px * var(--floor-s));
+}
+
+.floor {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(7px * var(--floor-s));
+  background: url('/sprites/sand.svg') 0 0 / calc(16px * var(--floor-s)) 100% repeat-x;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.chest {
+  --s: 3;
+  --frame-time: 0.7s;
+  right: 1rem;
+  bottom: var(--floor-top);
+}
+
+.weedNear {
+  --s: 2;
+  --frame-time: 1.8s;
+  right: calc(1.5rem + 66px);
+  bottom: var(--floor-top);
+}
+
+.weedFar {
+  --s: 2;
+  --frame-time: 2.2s;
+  left: 1rem;
+  bottom: var(--floor-top);
+}
+
+.weedFar2 {
+  --s: 3;
+  --frame-time: 2s;
+  display: none;
+  bottom: var(--floor-top);
+}
+
+/* ---- Wide screens: the creatures move out into the gutters and grow ---- */
+@media (min-width: 75rem) {
+  .jellyBig {
+    right: 20%;
+  }
+
+  .jellySmall {
+    left: auto;
+    right: 30%;
+  }
+
+  .schoolMain {
+    --s: 3;
+    top: 38%;
+    right: 1.75rem;
+  }
+
+  .schoolFar {
+    display: block;
+    top: 62%;
+    left: 2rem;
+  }
+
+  .wormsMain {
+    --s: 4;
+    top: auto;
+    bottom: 0;
+    right: 5%;
+  }
+
+  .wormsFar {
+    --s: 3;
+    display: block;
+    bottom: 0;
+    left: 6%;
+  }
+
+  .angler {
+    --s: 6;
+    top: 28%;
+    right: 2.5rem;
+  }
+
+  .scene {
+    --floor-s: 4;
+  }
+
+  .chest {
+    --s: 5;
+    right: 5rem;
+  }
+
+  .weedNear {
+    --s: 4;
+    right: calc(5.5rem + 110px);
+  }
+
+  .weedFar {
+    --s: 4;
+    left: 4rem;
+  }
+
+  .weedFar2 {
+    display: block;
+    left: 6.5rem;
+  }
+}
+
+/* ---- Motion: frames step through the strip; nothing moves under reduced motion ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .animated > .strip {
+    animation: frames var(--frame-time, 1s) steps(var(--frames), jump-none) infinite;
+    animation-delay: var(--delay, 0s);
+  }
+
+  .jellyBig,
+  .jellySmall {
+    animation: bob var(--frame-time) steps(2) infinite;
+  }
+
+  .fish {
+    animation: drift 2.6s steps(2) infinite alternate;
+    animation-delay: var(--delay, 0s);
+  }
+
+  .school {
+    animation: swim 7s steps(4) infinite alternate;
+  }
+
+  .lureGlow {
+    animation: glow 1.8s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes frames {
+  to {
+    object-position: 100% 0;
+  }
+}
+
+/* The jelly rises as it contracts, in step with its two frames. */
+@keyframes bob {
+  to {
+    transform: translateY(calc(-4px * var(--s)));
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translateY(calc(1px * var(--s)));
+  }
+}
+
+@keyframes swim {
+  to {
+    transform: translateX(calc(4px * var(--s)));
+  }
+}
+
+@keyframes glow {
+  from {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}

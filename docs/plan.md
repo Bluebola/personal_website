@@ -28,7 +28,7 @@ Wave C (sequential)                                  P12 launch pass
 | P7 | Projects zone cards | P1 | `src/zones/Deep.*`, `src/ui/ProjectCard.*` | yes (interaction) |
 | P8 | Contact zone | P1 | `src/zones/Seafloor.*`, `public/resume.pdf` | no |
 | P9 | Project detail pages | P1 | `src/pages/ProjectPage.*` | yes (interaction) |
-| P10 | Pixel art sprites | P1 | `src/art/Creature.*`, `src/art/Sky.*`, `public/sprites/**` | yes (look) |
+| P10 | Pixel art sprites | P1 | `src/art/Creature.*`, `src/art/Sky.*`, `public/sprites/**`, `scripts/sprites/**`, `e2e/p10-*.spec.ts`, and `position`/`overflow` on `.shell` in `src/descent/ZoneShell.module.css` | yes (look) |
 | P11 | Particles and parallax | P1 | `src/art/Particles.*`, `src/art/parallax.css` | yes (interaction) |
 | P12 | Launch pass | P2–P11 | any file, scoped to fixes found by the audit | yes |
 
@@ -227,13 +227,19 @@ Live checks run on `vite preview` in the Orca browser, at both viewports, with s
 
 ## P10. Pixel art sprites
 
-- [ ] Depends on: P1.
-- [ ] Files: `src/art/Creature.*`, `src/art/Sky.*`, `public/sprites/**`.
-- [ ] Change: draw original pixel sprites for the sky, clouds, and sun, and one creature per zone: jellyfish, sardine school, tube worm, anglerfish, treasure chest. Render with `image-rendering: pixelated`. Sprites are decorative and use `alt=""`.
-- [ ] Result: each zone shows its creature, and the surface shows the pixel sky.
-- [ ] Unit: a test asserts that every `CreatureId` in `zones.ts` has a sprite file.
-- [ ] Live: screenshot each zone at both viewports. Pass when each creature is visible and does not cover body text.
-- [ ] Perf: fail if total sprite bytes exceed 150 KB, plus the shared budget.
+- [x] Depends on: P1.
+- [x] Files: `src/art/Creature.{tsx,module.css,test.ts}`, `src/art/Creature.sprites.ts` (generated), `src/art/Sky.{tsx,module.css}`, `public/sprites/*.svg` (generated), `scripts/sprites/{sprites,render,build}.ts`, `e2e/p10-sprites.spec.ts`, and `position: relative; overflow: clip` on `.shell` in `src/descent/ZoneShell.module.css`.
+- [x] Change: draw original pixel sprites for the sky, clouds, and sun, and one creature per zone: jellyfish, sardine school, tube worm, anglerfish, treasure chest. Render with `image-rendering: pixelated`. Sprites are decorative and use `alt=""`.
+  - Each sprite is a text pixel grid in `scripts/sprites/sprites.ts`, with palettes read from the zone accents and the cyan and pink tokens. `node scripts/sprites/build.ts` writes one SVG strip per sprite (one `<rect>` per run of pixels) and the size manifest `src/art/Creature.sprites.ts`; `--check` fails on drift.
+  - Idle frames step with CSS `steps()`: jellyfish pulse and bob, sardines flick and drift as a school of seven, tube-worm plumes sway, the anglerfish chomps under a pulsing pink lure glow, the chest twinkles on a pixel sand floor that ends the page, seaweed sways, the sun's rays turn, clouds drift, and the waterline rolls. Reduced motion stops all of it.
+  - Placement: on phones the art sits right of each zone heading or in the 4rem band under the content; at 75rem and up it moves into the gutters outside the 62rem column. If P11 gives `.creature-layer` a transform, it must also make it `position: absolute; inset: 0`, or the art loses the section as its positioning context.
+- [x] Result: each zone shows its creature, and the surface shows the pixel sky.
+- [x] Unit: a test asserts that every `CreatureId` in `zones.ts` has a sprite file.
+  - Measured: `src/art/Creature.test.ts` checks that every creature has `public/sprites/<id>.svg`, that the committed SVGs and manifest equal what the grids render (it fails when one grid pixel changes), and that the sprites total under 150 KB.
+- [x] Live: screenshot each zone at both viewports. Pass when each creature is visible and does not cover body text.
+  - Measured by `e2e/p10-sprites.spec.ts` at 390×844 and 1440×900 on `vite preview`: every creature, the sun, at least three clouds, and the waterline are visible and loaded; no sprite box touches any line of text, link, image, or panel at five points through every animation cycle (the test fails when the anglerfish is moved 4rem down onto its caption); every piece stays inside its zone and the viewport; the seafloor ends on a full-width sand floor at the page bottom, and the chest and every seaweed stand in its top half, so the chest's box ends inside the page (this test failed before the floor landed: the chest bottom sat at 2875.17 px against a 2875 px page on mobile, and desktop had no floor); every sprite has `alt=""` under `aria-hidden`; each scene animates with motion allowed, and with reduced motion no art animation runs and zone screenshots 700 ms apart match. Set `P10_SHOTS` to save full-page and close-up screenshots. All 102 e2e tests pass, including every axe contrast scan.
+- [x] Perf: fail if total sprite bytes exceed 150 KB, plus the shared budget.
+  - Measured: sprites 43.8 KB total (12 SVGs). Trunk: JS 82.9 KB gzip, CSS 2.6 KB, LCP 758 ms, CLS 0, Lighthouse 100. Branch: JS 83.9 KB gzip, CSS 3.7 KB, LCP 763 ms, CLS 0, Lighthouse 100.
 - [ ] Review gate: the operator approves the art.
 
 ## P11. Particles and parallax
