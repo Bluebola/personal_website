@@ -1,0 +1,40 @@
+/* Minimal structure only: one column, a line on the left, a node per job. P2 owns the look. */
+.timeline {
+  list-style: none;
+  /* Room for the node, which sits centred on the line. */
+  margin: 0 0 0 0.5rem;
+  padding: 0 0 0 1.5rem;
+  border-left: 2px solid currentColor;
+  max-width: 40rem;
+}
+
+.job {
+  position: relative;
+  padding-bottom: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.job::before {
+  content: '';
+  position: absolute;
+  left: calc(-1.5rem - 7px);
+  top: 0.35rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.role {
+  margin: 0;
+}
+
+.org,
+.dates {
+  margin: 0.25rem 0 0;
+}
+
+.highlights {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+}
