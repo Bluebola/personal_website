@@ -1,0 +1,19 @@
+/* Each band paints its own water. flow-root keeps child margins inside the band,
+   so the colors meet with no gap. */
+.shell {
+  display: flow-root;
+  background-color: var(--water);
+  color: var(--ink);
+  padding: 0 1rem;
+  scroll-margin-top: 4rem;
+}
+
+/* Room for the fixed depth meter above the first zone. */
+.shell:first-child {
+  padding-top: 4rem;
+}
+
+/* Zero specificity: readable links until a component styles its own. */
+:where(.shell a) {
+  color: inherit;
+}
