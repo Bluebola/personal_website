@@ -174,13 +174,15 @@ Live checks run on `vite preview` in the Orca browser, at both viewports, with s
 
 ## P6. Experience timeline zone
 
-- [ ] Depends on: P1.
-- [ ] Files: `src/zones/Twilight.*`.
-- [ ] Change: render `experience.ts` as a vertical timeline, newest first, with role, org, dates, and highlights.
-- [ ] Result: the Twilight zone shows each job as a node on a line.
-- [ ] Unit: a render test asserts newest-first order and that `'present'` renders as "Present".
-- [ ] Live: screenshot both viewports. Pass when the timeline stacks into one column at 390 px with no overflow, and the axe scan passes.
-- [ ] Perf: shared budget.
+- [x] Depends on: P1.
+- [x] Files: `src/zones/Twilight.*`.
+- [x] Change: render `experience.ts` as a vertical timeline, newest first, with role, org, dates, and highlights.
+- [x] Result: the Twilight zone shows each job as a node on a line.
+- [x] Unit: a render test asserts newest-first order and that `'present'` renders as "Present".
+- [x] Live: screenshot both viewports. Pass when the timeline stacks into one column at 390 px with no overflow, and the axe scan passes.
+  - Measured: at 390×844 both jobs share left edge 34 px, right edge 390 px, page overflow 0 px; at 1440×900 overflow 0 px. Axe reports no violations in `#twilight` at either size.
+- [x] Perf: shared budget.
+  - Measured: JS 81.3 KB gzip (trunk 81.0 KB), CSS 0.3 KB (trunk 0 KB), LCP 764 ms (trunk 765 ms), CLS 0, Lighthouse 100.
 
 ## P7. Projects zone cards
 
