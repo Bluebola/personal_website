@@ -6,7 +6,7 @@ A single-page portfolio where the visitor dives from the sea surface to the seaf
 
 - Vite, React 19, and TypeScript. No meta-framework.
 - React Router serves `/` and `/projects/:slug`.
-- Content lives in typed data files under `src/content/`. Components never hold copy.
+- Content lives in typed data files under `src/content/`. Components never hold copy. `src/content/zones.ts` is the one source of truth for zone order, depths, colors, and captions.
 - Static deploy on Vercel. `vercel.json` rewrites every path to `/index.html`, so deep links survive a refresh.
 
 ## Commands
@@ -19,6 +19,8 @@ A single-page portfolio where the visitor dives from the sea surface to the seaf
 | `npm run perf` | Builds, serves the build, runs Lighthouse with mobile emulation, and fails if a budget fails. Writes `perf-report.json`. |
 
 Run `npx playwright install chromium` once before the first `npm run e2e`.
+
+`npm run e2e` and `npm run perf` read the preview port from `PORT` (defaults 4173 and 4174). In a parallel worktree, set a port no other worktree uses, for example `PORT=4401 npm run e2e`. A busy port fails the run instead of testing another worktree's server.
 
 ## Perf budget
 

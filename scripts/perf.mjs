@@ -8,7 +8,7 @@ import * as chromeLauncher from 'chrome-launcher'
 import lighthouse from 'lighthouse'
 
 const BUDGET = { jsGzipKB: 110, cssGzipKB: 30, lcpMs: 2500, cls: 0.1 }
-const PORT = 4174
+const PORT = Number(process.env.PORT ?? 4174)
 const URL = `http://localhost:${PORT}/`
 
 execSync('npm run build', { stdio: 'inherit' })
