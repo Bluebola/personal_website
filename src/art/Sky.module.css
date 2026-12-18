@@ -87,11 +87,14 @@
   }
 }
 
-/* Clouds drift slowly left and back, one sprite pixel at a time so they stay crisp.
-   --drift is how far, in sprite pixels: each cloud stops short of the nearest text
-   (on phones the big cloud has 24px to the caption) and never passes the right edge. */
+/* Clouds drift slowly sideways and back, one sprite pixel at a time so they stay crisp.
+   --drift is how far, in sprite pixels, and --toward is the direction: -1 left, 1 right.
+   Each cloud drifts away from the nearest text or stops well short of it, and never passes
+   the right edge. On phones the big cloud sits just right of the caption, whose width varies
+   with the platform's fonts, so it drifts right, into its 16px margin, and never toward the text. */
 .cloudBig {
-  --drift: 6;
+  --drift: 4;
+  --toward: 1;
   --drift-time: 31s;
 }
 
@@ -113,6 +116,7 @@
 @media (min-width: 75rem) {
   .cloudBig {
     --drift: 24;
+    --toward: -1;
   }
 
   .cloudMid {
@@ -148,7 +152,7 @@
 
 @keyframes drift {
   to {
-    transform: translateX(calc(-1px * var(--s) * var(--drift)));
+    transform: translateX(calc(1px * var(--s) * var(--drift) * var(--toward, -1)));
   }
 }
 
