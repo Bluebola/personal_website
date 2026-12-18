@@ -262,6 +262,7 @@ Live checks run on `vite preview` in the Orca browser, at both viewports, with s
 - [ ] Unit: `npm run check` passes.
 - [ ] Live: run every live scenario from P3 through P11 on the Vercel preview URL at both viewports. Pass when all pass.
 - [ ] Perf: `npm run perf` against the preview URL. Pass when mobile LCP is at most 2.5 s, CLS is at most 0.1, and initial JS gzip is at most 110 KB.
+- [ ] Perf note: the LCP element is the name heading, and it paints only after the JS bundle runs, so median LCP is about 1.4 s on simulated mobile. Pre-rendering the surface zone into `index.html` would cut that. Try it if LCP gets close to the budget.
 - [ ] Review gate: the operator approves before the production deploy.
 
 ## Out of scope until the operator decides

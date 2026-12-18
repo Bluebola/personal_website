@@ -16,7 +16,7 @@ A single-page portfolio where the visitor dives from the sea surface to the seaf
 | `npm run dev` | Dev server on port 5173. |
 | `npm run check` | Typecheck (`tsc -b`), lint (`oxlint`), and unit tests (`vitest run`). |
 | `npm run e2e` | Builds, serves the build on port 4173, and runs Playwright at 390×844 and 1440×900, including an axe contrast scan. |
-| `npm run perf` | Builds, serves the build, runs Lighthouse with mobile emulation, and fails if a budget fails. Writes `perf-report.json`. |
+| `npm run perf` | Builds, serves the build, runs Lighthouse with mobile emulation three times, and fails if the median breaks a budget. Writes `perf-report.json`. CI runs it on every PR. |
 
 Run `npx playwright install chromium` once before the first `npm run e2e`.
 
