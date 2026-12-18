@@ -29,7 +29,7 @@ Wave C (sequential)                                  P12 launch pass
 | P8 | Contact zone | P1 | `src/zones/Seafloor.*`, `public/resume.pdf` | no |
 | P9 | Project detail pages | P1 | `src/pages/ProjectPage.*` | yes (interaction) |
 | P10 | Pixel art sprites | P1 | `src/art/Creature.*`, `src/art/Sky.*`, `public/sprites/**`, `scripts/sprites/**`, `e2e/p10-*.spec.ts`, and `position`/`overflow` on `.shell` in `src/descent/ZoneShell.module.css` | yes (look) |
-| P11 | Particles and parallax | P1 | `src/art/Particles.*`, `src/art/parallax.css` | yes (interaction) |
+| P11 | Particles and parallax | P1 | `src/art/Particles.*`, `src/art/parallax.css`, `src/art/Sky.module.css` (cloud drift), `src/descent/ZoneShell.module.css` (stacking and overflow on `.shell`), `e2e/p11-*.spec.ts` | yes (interaction) |
 | P12 | Launch pass | P2–P11 | any file, scoped to fixes found by the audit | yes |
 
 Rules every PR follows. P0 writes them into `CLAUDE.md`.
@@ -244,13 +244,18 @@ Live checks run on `vite preview` in the Orca browser, at both viewports, with s
 
 ## P11. Particles and parallax
 
-- [ ] Depends on: P1.
-- [ ] Files: `src/art/Particles.*`, `src/art/parallax.css`.
-- [ ] Change: add bubbles near the surface and marine snow deeper down, drawn with CSS on a fixed layer. Add parallax to the `.creature-layer` class that P1's `ZoneShell` stub puts on the creature slot. Use CSS scroll-driven animations where the browser supports them, and leave elements static where it does not. Reduced motion removes both effects.
-- [ ] Result: the water feels alive while you scroll, and nothing moves under reduced motion.
-- [ ] Unit: none useful. The live checks carry this PR.
-- [ ] Live: scroll each zone in Chrome. Pass when creature slots move at a different rate from the text. With reduced motion emulated, pass when two screenshots taken 1 s apart are identical. In Firefox, pass when the page renders with static creatures and no console errors.
-- [ ] Perf: the 5-second scroll trace from P3 shows no frame over 16 ms, plus the shared budget.
+- [x] Depends on: P1.
+- [x] Files: `src/art/Particles.tsx`, `src/art/Particles.module.css`, `src/art/parallax.css`, `src/art/Sky.module.css`, `src/descent/ZoneShell.module.css`, `e2e/p11-motion.spec.ts`.
+- [x] Change: add bubbles near the surface and marine snow deeper down. Add parallax to the art in the `.creature-layer` slot that P1's `ZoneShell` renders. Reduced motion removes both.
+  - Built: each water zone gets a layer behind its text with a far plane of faint motes, bubbles that rise and sway (dense in the shallows, thinning through the twilight, none below), and marine snow that drifts down (from the twilight, densest on the seafloor). Each zone has at most two moving sheets. Each sheet stamps a seeded tile of particles across the zone as `box-shadow` discs, which keeps them out of LCP, page width and axe's contrast stacks. Zone seams blend over the text-free bands: the bottom 4.5rem of a zone and the top 3rem of the next meet at a 50% mix of the two `water` colours. Clouds drift slowly, one sprite pixel per step.
+  - Parallax: the art moves at 80% of the scroll speed for up to 40px (72px at 75rem and up) and settles into place as its zone reaches the middle of the screen. The far plane moves at 65% of the scroll speed. The seafloor's art never moves, so the sand stays at the page bottom. At the top of the page every piece sits exactly where P10 placed it.
+  - Not CSS scroll-driven animations: `e2e/p10-sprites.spec.ts` pauses every animation by setting `currentTime` to a number, and Chrome throws on that for a scroll timeline, so any `animation-timeline` would fail the P10 suite. One passive scroll listener schedules a `requestAnimationFrame` that writes only `translate`, from positions measured on resize.
+- [x] Result: the water feels alive while you scroll, and nothing moves under reduced motion.
+- [x] Unit: none useful. The live checks carry this PR.
+- [x] Live: scroll each zone in Chrome. Pass when creature slots move at a different rate from the text. With reduced motion emulated, pass when two screenshots taken 1 s apart are identical. In Firefox, pass when the page renders with no console errors.
+  - Measured by `e2e/p11-motion.spec.ts` at 390×844 and 1440×900 on `vite preview`. In the shallows, twilight and deep, 120px of scroll moves the heading 120px, the art 96 to 106px, and the far plane less again (this fails on trunk, where the art moves 120px). At rest every piece is unshifted, and at the bottom the seafloor sand ends the page. Bubble density falls from shallows to twilight to deep and snow rises from twilight to deep to seafloor. Bubbles rise and snow falls over 600ms. At each seam the colour 6px either side differs by at most 25% of the gap between the two waters (trunk: the full gap). With reduced motion, viewport screenshots 1s apart match at five scroll depths, no animation runs in the water, and nothing is translated. axe checks every line of text at six scroll depths with no violation and nothing left "incomplete" (43 nodes each time, same as trunk). Firefox at both sizes and WebKit on the iPhone profile: no console errors, particles drawn, art moves 96px against 120px for the text. JavaScript drives the parallax, so Firefox gets it too.
+- [x] Perf: the 5-second scroll trace from P3 shows no frame over 16 ms, plus the shared budget.
+  - Measured with `P11_TRACE=1 npx playwright test p11 --workers=1` (a 5 s wheel scroll from top to bottom, CPU throttling off, three runs): longest main-thread task 3.0–3.4 ms at 390×844 and 3.6–4.0 ms at 1440×900. The longest frame was 16.8 ms, one 60 Hz vsync, so no frame was dropped. Trunk: JS 83.9 KB gzip, CSS 3.8 KB, LCP 1402 ms, CLS 0, Lighthouse 100. Branch: JS 86.1 KB gzip (+2.2), CSS 4.3 KB, LCP 1403 ms, CLS 0, Lighthouse 100.
 - [ ] Review gate: the operator approves the motion.
 
 ## P12. Launch pass

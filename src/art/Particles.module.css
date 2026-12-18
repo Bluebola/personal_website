@@ -1,0 +1,147 @@
+/* The living water in each zone. It sits behind the zone's text and art: ZoneShell makes the
+   section its own stacking context, and this layer paints just above the section's water.
+   Everything here is decorative and ignores the pointer. Only transforms animate. */
+
+.water {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Zone edges: each side of a seam fades halfway toward its neighbour's water, so the bands melt
+   into each other. Both strips stay inside the text-free bands at the top and bottom of a zone. */
+.blendTop,
+.blendBottom {
+  position: absolute;
+  inset-inline: 0;
+}
+
+.blendTop {
+  top: 0;
+  height: 3rem;
+  background: linear-gradient(to bottom, var(--blend), transparent);
+}
+
+.blendBottom {
+  bottom: 0;
+  height: 4.5rem;
+  background: linear-gradient(to top, var(--blend), transparent);
+}
+
+/* A sheet of bubbles or snow is a flat 2 px point in the zone's top corner that does the moving:
+   it drifts one tile per loop, swaying side to side. Its child, a 2 px circle, draws every
+   particle as one of its box-shadows and never restyles while the sheet moves.
+   Drawing with shadows keeps the particles out of everything that measures content: they are
+   never the page's largest contentful paint, never widen the page, and contrast checkers measure
+   each line of text against its zone's water, exactly as before the particles. */
+.sheet {
+  position: absolute;
+  top: 0;
+  left: var(--sway);
+  width: 2px;
+  height: 0;
+  will-change: transform;
+}
+
+.dots {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+}
+
+/* The far sheet also takes the parallax, on `translate`. */
+.far {
+  will-change: transform, translate;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bubbles {
+    animation: rise var(--duration) linear var(--delay) infinite;
+  }
+
+  .snow {
+    animation: fall var(--duration) linear var(--delay) infinite;
+  }
+}
+
+/* Two side-to-side swings per tile of travel. */
+@keyframes rise {
+  0% {
+    transform: translate(0, 0);
+  }
+
+  12.5% {
+    transform: translate(var(--sway), calc(var(--tile) * -0.125));
+  }
+
+  25% {
+    transform: translate(0, calc(var(--tile) * -0.25));
+  }
+
+  37.5% {
+    transform: translate(calc(var(--sway) * -1), calc(var(--tile) * -0.375));
+  }
+
+  50% {
+    transform: translate(0, calc(var(--tile) * -0.5));
+  }
+
+  62.5% {
+    transform: translate(var(--sway), calc(var(--tile) * -0.625));
+  }
+
+  75% {
+    transform: translate(0, calc(var(--tile) * -0.75));
+  }
+
+  87.5% {
+    transform: translate(calc(var(--sway) * -1), calc(var(--tile) * -0.875));
+  }
+
+  100% {
+    transform: translate(0, calc(var(--tile) * -1));
+  }
+}
+
+@keyframes fall {
+  0% {
+    transform: translate(0, 0);
+  }
+
+  12.5% {
+    transform: translate(var(--sway), calc(var(--tile) * 0.125));
+  }
+
+  25% {
+    transform: translate(0, calc(var(--tile) * 0.25));
+  }
+
+  37.5% {
+    transform: translate(calc(var(--sway) * -1), calc(var(--tile) * 0.375));
+  }
+
+  50% {
+    transform: translate(0, calc(var(--tile) * 0.5));
+  }
+
+  62.5% {
+    transform: translate(var(--sway), calc(var(--tile) * 0.625));
+  }
+
+  75% {
+    transform: translate(0, calc(var(--tile) * 0.75));
+  }
+
+  87.5% {
+    transform: translate(calc(var(--sway) * -1), calc(var(--tile) * 0.875));
+  }
+
+  100% {
+    transform: translate(0, var(--tile));
+  }
+}
