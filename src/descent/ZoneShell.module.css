@@ -1,14 +1,30 @@
 /* Each band paints its own water. flow-root keeps child margins inside the band,
-   so the colors meet with no gap. The section is the positioning context for its pixel art,
-   and clips any of it that would spill past the band. */
+   so the colors meet with no gap. The section is the positioning context for its pixel art.
+   It is its own stacking context, so the living water (src/art/Particles.module.css) can sit
+   between the band's color and its text. Art is clipped at the sides, but may drift a little
+   past the top of the band while parallax settles it into place. */
 .shell {
   position: relative;
-  overflow: clip;
+  isolation: isolate;
+  overflow-x: clip;
+  overflow-y: visible;
   display: flow-root;
   background-color: var(--water);
   color: var(--ink);
   padding: 0 1rem;
   scroll-margin-top: 4rem;
+}
+
+/* Each block of text is positioned, so it stacks above the zone's living water (z-index -1)
+   for the browser and for contrast checkers alike. The creature slot, the water itself, and the
+   block that holds the pixel sky keep their place: their art is placed against the section. */
+.shell > :not(:global(.creature-layer), [data-particles], :has([data-sky])) {
+  position: relative;
+}
+
+/* The seafloor ends the page: nothing may hang below it. */
+.shell:last-child {
+  overflow-y: clip;
 }
 
 /* Room for the fixed depth meter above the first zone. */

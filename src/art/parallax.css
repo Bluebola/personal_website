@@ -1,0 +1,8 @@
+/* Parallax on the art in every zone's creature slot (ZoneShell's .creature-layer). Particles.tsx
+   moves each piece with `translate`, which adds to the idle animations the pieces run on
+   `transform`. The slot itself never moves or grows, so it never sits over the zone's text. */
+@media (prefers-reduced-motion: no-preference) {
+  .creature-layer [data-creature] > * {
+    will-change: transform, translate;
+  }
+}

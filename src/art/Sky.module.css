@@ -87,17 +87,57 @@
   }
 }
 
+/* Clouds drift slowly left and back, one sprite pixel at a time so they stay crisp.
+   --drift is how far, in sprite pixels: each cloud stops short of the nearest text
+   (on phones the big cloud has 24px to the caption) and never passes the right edge. */
+.cloudBig {
+  --drift: 6;
+  --drift-time: 31s;
+}
+
+.cloudMid {
+  --drift: 12;
+  --drift-time: 43s;
+}
+
+.cloudSmall {
+  --drift: 16;
+  --drift-time: 37s;
+}
+
+.cloudSmall2 {
+  --drift: 18;
+  --drift-time: 53s;
+}
+
+@media (min-width: 75rem) {
+  .cloudBig {
+    --drift: 24;
+  }
+
+  .cloudMid {
+    --drift: 22;
+  }
+
+  .cloudSmall {
+    --drift: 28;
+  }
+
+  .cloudSmall2 {
+    --drift: 24;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .cloudBig,
   .cloudMid,
   .cloudSmall,
   .cloudSmall2 {
-    animation: drift 12s steps(4) infinite alternate;
+    animation: drift var(--drift-time) steps(var(--drift)) infinite alternate;
   }
 
   .cloudMid,
   .cloudSmall2 {
-    animation-duration: 9s;
     animation-direction: alternate-reverse;
   }
 
@@ -108,7 +148,7 @@
 
 @keyframes drift {
   to {
-    transform: translateX(calc(-4px * var(--s)));
+    transform: translateX(calc(-1px * var(--s) * var(--drift)));
   }
 }
 
