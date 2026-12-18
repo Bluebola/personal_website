@@ -23,6 +23,8 @@ const litZone = (page: Page) => meter(page).locator('a[aria-current="location"]'
  * bottom of a short page can be reached.
  */
 async function scrollToMiddleOf(page: Page, id: string) {
+  // React renders after the load event in WebKit, so wait for the zone to exist.
+  await page.locator(`#${id}`).waitFor({ state: 'attached' })
   await page.evaluate((zoneId) => {
     const root = document.documentElement
     const rect = document.getElementById(zoneId)!.getBoundingClientRect()

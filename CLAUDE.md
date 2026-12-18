@@ -15,10 +15,10 @@ A single-page portfolio where the visitor dives from the sea surface to the seaf
 | --- | --- |
 | `npm run dev` | Dev server on port 5173. |
 | `npm run check` | Typecheck (`tsc -b`), lint (`oxlint`), and unit tests (`vitest run`). |
-| `npm run e2e` | Builds, serves the build on port 4173, and runs Playwright at 390×844 and 1440×900, including an axe contrast scan. |
+| `npm run e2e` | Builds, serves the build on port 4173, and runs Playwright at 390×844 and 1440×900, including an axe contrast scan, plus the core journeys in WebKit on an iPhone profile. |
 | `npm run perf` | Builds, serves the build, runs Lighthouse with mobile emulation three times, and fails if the median breaks a budget. Writes `perf-report.json`. CI runs it on every PR. |
 
-Run `npx playwright install chromium` once before the first `npm run e2e`.
+Run `npx playwright install chromium webkit` once before the first `npm run e2e`.
 
 `npm run e2e` and `npm run perf` read the preview port from `PORT` (defaults 4173 and 4174). In a parallel worktree, set a port no other worktree uses, for example `PORT=4401 npm run e2e`. A busy port fails the run instead of testing another worktree's server.
 
