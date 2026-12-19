@@ -64,3 +64,11 @@ for (const zone of zones) {
     expect(violations).toEqual([])
   })
 }
+
+test('under reduced motion nothing animates', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await page.locator('#seafloor').waitFor({ state: 'attached' })
+  const running = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length)
+  expect(running).toBe(0)
+})
