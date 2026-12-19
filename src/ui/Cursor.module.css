@@ -1,0 +1,67 @@
+/* The layer holds the clicks' ripples; the ring is positioned by transform alone. */
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  will-change: transform;
+}
+
+.ring[data-shown] {
+  opacity: 1;
+}
+
+/* The visible circle is centred on the ring's origin, so it can grow without moving. */
+.dot {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  translate: -50% -50%;
+  border: 1px solid var(--cyan);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--cyan-glow), inset 0 0 6px var(--cyan-glow);
+  transition:
+    width 0.2s ease,
+    height 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.ring[data-grow] .dot {
+  width: 44px;
+  height: 44px;
+  border-color: var(--pink);
+  box-shadow: 0 0 10px rgb(255 63 164 / 0.35), inset 0 0 6px rgb(255 63 164 / 0.25);
+}
+
+.ripple {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border: 1px solid var(--cyan);
+  border-radius: 50%;
+  animation: ping 0.6s ease-out forwards;
+}
+
+@keyframes ping {
+  from {
+    opacity: 0.8;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
