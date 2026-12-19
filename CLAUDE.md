@@ -15,7 +15,7 @@ A single-page portfolio where the visitor dives from the sea surface to the seaf
 | --- | --- |
 | `npm run dev` | Dev server on port 5173. |
 | `npm run check` | Typecheck (`tsc -b`), lint (`oxlint`), and unit tests (`vitest run`). |
-| `npm run e2e` | Builds, serves the build on port 4173, and runs Playwright at 390×844 and 1440×900, including an axe contrast scan, plus the core journeys in WebKit on an iPhone profile. |
+| `npm run e2e` | Builds, serves the build on port 4173, and runs Playwright at 390×844 and 1440×900, including an axe contrast scan, plus the smoke tests in WebKit on an iPhone profile. |
 | `npm run perf` | Builds, serves the build, runs Lighthouse with mobile emulation three times, and fails if the median breaks a budget. Writes `perf-report.json`. CI runs it on every PR. |
 
 Run `npx playwright install chromium webkit` once before the first `npm run e2e`.
@@ -34,6 +34,13 @@ The plan's PRs run in parallel worktrees. Each PR owns a fixed set of files, lis
 - Only P0 and P1 change `package.json` or `package-lock.json`. Two parallel lockfile edits always conflict.
 - Only the visual-system PR edits global CSS under `src/styles/`. Every other component uses a CSS module next to it.
 - Never edit `src/pages/Home.tsx` after P1. It only assembles the zones from `src/content/zones.ts`.
+
+## Testing
+
+Keep it light. This is a small personal site.
+
+- Locally, run `npm run check` only. CI runs `npm run e2e` and `npm run perf` once per PR.
+- Each feature adds at most one or two e2e tests of behavior a visitor sees. No pixel, per-frame, or screenshot tests.
 
 ## Must-haves to keep green
 
