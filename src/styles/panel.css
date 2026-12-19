@@ -28,15 +28,15 @@ main > section[id] article::after {
 
 .panel::before,
 main > section[id] article::before {
-  top: -1px;
-  left: -1px;
+  top: 0;
+  left: 0;
   border-width: var(--px) 0 0 var(--px);
 }
 
 .panel::after,
 main > section[id] article::after {
-  right: -1px;
-  bottom: -1px;
+  right: 0;
+  bottom: 0;
   border-width: 0 var(--px) var(--px) 0;
 }
 
