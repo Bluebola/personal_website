@@ -1,28 +1,16 @@
-/* Minimal structure only: one column, a line on the left, a node per job. P2 owns the look. */
-.timeline {
-  list-style: none;
-  /* Room for the node, which sits centred on the line. */
-  margin: 0 0 0 0.5rem;
-  padding: 0 0 0 1.5rem;
-  border-left: 2px solid currentColor;
-  max-width: 40rem;
-}
-
 .job {
-  position: relative;
-  padding-bottom: 1.5rem;
   overflow-wrap: anywhere;
 }
 
-.job::before {
-  content: '';
-  position: absolute;
-  left: calc(-1.5rem - 7px);
-  top: 0.35rem;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: currentColor;
+.incoming {
+  display: inline-block;
+  margin: 0 0 0.5rem;
+  padding: 0.1rem 0.5rem;
+  font: 1.1rem var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #1a1200;
+  background: #ffd166;
 }
 
 .role {
@@ -34,7 +22,27 @@
   margin: 0.25rem 0 0;
 }
 
+.dates {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+
 .highlights {
   margin: 0.5rem 0 0;
   padding-left: 1.25rem;
+}
+
+.stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stack li {
+  padding: 0 0.4rem;
+  font: 1rem var(--font-display);
+  border: 1px solid currentColor;
 }

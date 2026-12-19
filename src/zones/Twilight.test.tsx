@@ -16,7 +16,7 @@ test('lists jobs newest first whatever order the data is in', () => {
 
 test('shows dates as month and year, with an open end as Present', () => {
   const { container } = render(<Twilight jobs={[job('Now', '2026-06', 'present'), job('Then', '2025-09', '2026-05')]} />)
-  const [now, then] = within(container).getAllByRole('listitem').filter((item) => item.parentElement?.tagName === 'OL')
+  const [now, then] = within(container).getAllByRole('article')
   expect(now.textContent).toContain('Jun 2026 – Present')
   expect(then.textContent).toContain('Sep 2025 – May 2026')
   expect(container.textContent).not.toContain('present')

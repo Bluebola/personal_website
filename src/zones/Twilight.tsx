@@ -1,4 +1,5 @@
-import { experience, type Job } from '../content/experience.ts'
+import { experience, isIncoming, type Job } from '../content/experience.ts'
+import { CardDeck } from '../ui/CardDeck.tsx'
 import type { YearMonth } from '../content/types.ts'
 import styles from './Twilight.module.css'
 
@@ -18,27 +19,39 @@ function newestFirst(a: Job, b: Job) {
   return sortKey(b.end).localeCompare(sortKey(a.end)) || b.start.localeCompare(a.start)
 }
 
+function JobCard({ job }: { job: Job }) {
+  return (
+    <article className={styles.job}>
+      {isIncoming(job) && <p className={styles.incoming}>Incoming</p>}
+      <h3 className={styles.role}>{job.role}</h3>
+      <p className={styles.org}>
+        {job.org}, {job.location}
+      </p>
+      <p className={styles.dates}>
+        <time dateTime={job.start}>{formatMonth(job.start)}</time>
+        {' – '}
+        {job.end === 'present' ? 'Present' : <time dateTime={job.end}>{formatMonth(job.end)}</time>}
+      </p>
+      <p>{job.summary}</p>
+      {job.highlights.length > 0 && (
+        <ul className={styles.highlights}>
+          {job.highlights.map((highlight) => (
+            <li key={highlight}>{highlight}</li>
+          ))}
+        </ul>
+      )}
+      {job.stack.length > 0 && (
+        <ul className={styles.stack} aria-label="Tech">
+          {job.stack.map((tech) => (
+            <li key={tech}>{tech}</li>
+          ))}
+        </ul>
+      )}
+    </article>
+  )
+}
+
 export function Twilight({ jobs = experience }: { jobs?: readonly Job[] }) {
   const ordered = [...jobs].sort(newestFirst)
-  return (
-    <ol className={styles.timeline}>
-      {ordered.map((job) => (
-        <li key={`${job.org}-${job.start}`} className={styles.job}>
-          <h3 className={styles.role}>{job.role}</h3>
-          <p className={styles.org}>{job.org}, {job.location}</p>
-          <p className={styles.dates}>
-            <time dateTime={job.start}>{formatMonth(job.start)}</time>
-            {' – '}
-            {job.end === 'present' ? 'Present' : <time dateTime={job.end}>{formatMonth(job.end)}</time>}
-          </p>
-          <p>{job.summary}</p>
-          <ul className={styles.highlights}>
-            {job.highlights.map((highlight) => (
-              <li key={highlight}>{highlight}</li>
-            ))}
-          </ul>
-        </li>
-      ))}
-    </ol>
-  )
+  return <CardDeck label="Experience" items={ordered} itemKey={(job) => `${job.org}-${job.start}`} render={(job) => <JobCard job={job} />} />
 }
