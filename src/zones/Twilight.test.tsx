@@ -4,7 +4,7 @@ import type { Job } from '../content/experience.ts'
 import { Twilight } from './Twilight.tsx'
 
 function job(role: string, start: Job['start'], end: Job['end']): Job {
-  return { org: `${role} Org`, role, start, end, summary: `${role} summary`, highlights: [`${role} highlight`] }
+  return { org: `${role} Org`, role, start, end, location: 'Singapore', summary: `${role} summary`, highlights: [`${role} highlight`], stack: [] }
 }
 
 test('lists jobs newest first whatever order the data is in', () => {
@@ -27,7 +27,7 @@ test('shows each job with its role, org, summary, and every highlight', () => {
   const { container } = render(<Twilight jobs={[extra]} />)
   const view = within(container)
   expect(view.getByRole('heading', { level: 3, name: 'Lead' })).toBeTruthy()
-  expect(view.getByText('Lead Org')).toBeTruthy()
+  expect(view.getByText('Lead Org, Singapore')).toBeTruthy()
   expect(view.getByText('Lead summary')).toBeTruthy()
   expect(view.getByText('Shipped A.')).toBeTruthy()
   expect(view.getByText('Shipped B.')).toBeTruthy()
