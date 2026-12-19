@@ -4,6 +4,7 @@ import styles from './Shallows.module.css'
 
 export function Shallows({ about = aboutContent }: { about?: About }) {
   const { portrait } = about
+  const [lead, ...rest] = about.paragraphs
   return (
     <Panel>
       <div className={styles.bio}>
@@ -19,21 +20,43 @@ export function Shallows({ about = aboutContent }: { about?: About }) {
           />
         )}
         <div className={styles.text}>
-          {about.paragraphs.map((paragraph) => (
+          <p className="eyebrow">About</p>
+          {lead && <p className={styles.lead}>{lead}</p>}
+          {rest.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
-          {about.facts && (
-            <dl className={styles.facts}>
-              {about.facts.map((fact) => (
-                <div key={fact.label}>
-                  <dt>{fact.label}</dt>
-                  <dd>{fact.items.join(' · ')}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
         </div>
       </div>
+      {about.skills.length > 0 && (
+        <>
+          <hr className="rule" />
+          <dl className={styles.skills}>
+            {about.skills.map((group) => (
+              <div key={group.label} className={styles.group}>
+                <dt className="eyebrow">{group.label}</dt>
+                <dd>
+                  <ul className="chips">
+                    {group.items.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      )}
+      {about.awards.length > 0 && (
+        <>
+          <hr className="rule" />
+          <p className="eyebrow">Awards and certifications</p>
+          <ul className={`ticks ${styles.awards}`}>
+            {about.awards.map((award) => (
+              <li key={award}>{award}</li>
+            ))}
+          </ul>
+        </>
+      )}
     </Panel>
   )
 }

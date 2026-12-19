@@ -36,3 +36,9 @@
 :where(.shell a) {
   color: inherit;
 }
+
+/* The zone's number and depth above its heading, in the zone's own ink so it reads on any water. */
+.eyebrow {
+  color: inherit;
+  margin-top: 3rem;
+}

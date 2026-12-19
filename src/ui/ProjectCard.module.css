@@ -1,18 +1,27 @@
-/* Minimal structure only. P2 owns the look. */
 .card {
-  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  padding: 1rem;
-  border: 1px solid currentColor;
+  gap: 0.6rem;
+  height: 100%;
   min-width: 0;
   overflow-wrap: anywhere;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  border-color: var(--cyan);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card:hover {
+    transform: none;
+  }
 }
 
 /* The whole card lights up while its title link has keyboard focus. */
 .card:has(.titleLink:focus-visible) {
-  outline: 3px solid currentColor;
+  outline: 3px solid var(--cyan);
   outline-offset: 3px;
 }
 
@@ -20,11 +29,30 @@
   display: block;
   width: 100%;
   height: auto;
+  margin-bottom: 0.4rem;
+  border: 1px solid var(--line);
 }
 
 .title,
 .summary {
   margin: 0;
+}
+
+.title {
+  font-size: 2rem;
+  text-transform: uppercase;
+}
+
+.titleLink {
+  text-decoration: none;
+}
+
+.titleLink:hover {
+  text-decoration: underline;
+}
+
+.summary {
+  line-height: 1.55;
 }
 
 .titleLink:focus-visible,
@@ -33,20 +61,25 @@
   outline-offset: 2px;
 }
 
-.stack {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.75rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 .links {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
-  margin: 0;
+  gap: 0.6rem;
+  margin: auto 0 0;
+  padding-top: 0.6rem;
+}
+
+.external {
+  display: inline-block;
+  padding: 0.2rem 0.9rem;
+  font: 1.1rem/1.5 var(--font-display);
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  border: 1px solid currentColor;
+}
+
+.external:hover {
+  background: rgb(255 63 164 / 0.12);
 }
 
 .srOnly {

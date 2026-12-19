@@ -1,48 +1,122 @@
 .job {
-  overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: break-word;
+}
+
+.strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: -1.5rem -1.5rem 1.25rem;
+  padding: 0.6rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+  background: rgb(45 226 230 / 0.06);
+}
+
+.strip > * {
+  white-space: nowrap;
+}
+
+.incoming,
+.logged {
+  padding: 0 0.5rem;
+  font: 1rem/1.5 var(--font-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border-radius: 999px;
 }
 
 .incoming {
-  display: inline-block;
-  margin: 0 0 0.5rem;
-  padding: 0.1rem 0.5rem;
-  font: 1.1rem var(--font-display);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: #1a1200;
-  background: #ffd166;
+  background: var(--gold);
 }
 
-.role {
+.logged {
+  color: var(--label);
+  border: 1px solid var(--line);
+}
+
+.org {
   margin: 0;
+  font-size: clamp(2rem, 6vw, 2.6rem);
+  text-transform: uppercase;
 }
 
-.org,
-.dates {
-  margin: 0.25rem 0 0;
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem 1rem;
+  margin: 1rem 0 0;
+}
+
+.fields dd {
+  margin: 0.15rem 0 0;
+}
+
+.wide {
+  grid-column: 1 / -1;
 }
 
 .dates {
-  font-family: var(--font-display);
-  font-size: 1.15rem;
+  white-space: nowrap;
+}
+
+.summary {
+  margin: 0 0 0.75rem;
 }
 
 .highlights {
-  margin: 0.5rem 0 0;
-  padding-left: 1.25rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
 }
 
 .stack {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 0.75rem 0 0;
-  padding: 0;
-  list-style: none;
+  margin-top: auto;
+  padding-top: 1rem;
 }
 
-.stack li {
-  padding: 0 0.4rem;
-  font: 1rem var(--font-display);
-  border: 1px solid currentColor;
+/* An incoming role has no log yet: a sonar sweep waits in its place. */
+.awaiting {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 1rem;
+  min-height: 12rem;
+  margin-top: 0.5rem;
+  text-align: center;
+}
+
+.sonar {
+  position: relative;
+  width: 7rem;
+  height: 7rem;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(circle, var(--cyan) 0 3px, transparent 4px),
+    repeating-radial-gradient(circle, transparent 0 1.1rem, rgb(45 226 230 / 0.22) 1.1rem calc(1.1rem + 1px));
+}
+
+.sonar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, rgb(45 226 230 / 0.45), transparent 25%);
+  animation: sweep 3s linear infinite;
+}
+
+@keyframes sweep {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sonar::after {
+    animation: none;
+  }
 }
