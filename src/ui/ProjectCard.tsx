@@ -11,10 +11,10 @@ function ExternalLink({ href, label }: { href: string; label: string }) {
   )
 }
 
-export function ProjectCard({ project }: { project: Project }) {
+export function ProjectCard({ project, index = 0 }: { project: Project; index?: number }) {
   const { cover, links } = project
   return (
-    <article className={styles.card}>
+    <article className={styles.card} data-cursor="grow">
       <img
         className={styles.cover}
         src={cover.src}
@@ -24,13 +24,14 @@ export function ProjectCard({ project }: { project: Project }) {
         loading="lazy"
         decoding="async"
       />
+      <p className="eyebrow">Specimen · {String(index + 1).padStart(2, '0')}</p>
       <h3 className={styles.title}>
         <Link className={styles.titleLink} to={`/projects/${project.slug}`}>
           {project.title}
         </Link>
       </h3>
       <p className={styles.summary}>{project.summary}</p>
-      <ul className={styles.stack} aria-label="Stack">
+      <ul className="chips" aria-label="Stack">
         {project.stack.map((tech) => (
           <li key={tech}>{tech}</li>
         ))}

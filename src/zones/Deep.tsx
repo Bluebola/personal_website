@@ -5,9 +5,9 @@ import styles from './Deep.module.css'
 export function Deep({ projects = projectContent }: { projects?: readonly Project[] }) {
   return (
     <ul className={styles.grid}>
-      {projects.map((project) => (
+      {projects.map((project, i) => (
         <li key={project.slug}>
-          <ProjectCard project={project} />
+          <ProjectCard project={project} index={i} />
         </li>
       ))}
     </ul>

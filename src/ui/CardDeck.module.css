@@ -1,0 +1,125 @@
+.deck {
+  container-type: inline-size;
+  position: relative;
+}
+
+.track {
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  /* Room so the first and last cards can sit in the middle, with neighbours peeking in. */
+  --card: min(84cqw, 36rem);
+  padding: 1.5rem calc((100cqw - var(--card)) / 2);
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  perspective: 900px;
+  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+  cursor: grab;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.track[data-dragging] {
+  scroll-snap-type: none;
+  cursor: grabbing;
+  user-select: none;
+}
+
+.track:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 4px;
+}
+
+.card {
+  flex: 0 0 var(--card);
+  scroll-snap-align: center;
+  display: flex;
+}
+
+.card > * {
+  flex: 1;
+  margin: 0;
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.card[data-active] > * {
+  box-shadow: 0 0 0 2px var(--accent, var(--cyan)), 0 0 28px var(--cyan-glow);
+}
+
+/* Cards swing toward the viewer as they pass the middle. Runs on the compositor where supported. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .card > * {
+      animation: swing linear both;
+      animation-timeline: view(inline);
+    }
+  }
+}
+
+@keyframes swing {
+  0% {
+    transform: rotateY(14deg) scale(0.9);
+  }
+  50% {
+    transform: rotateY(0) scale(1);
+  }
+  100% {
+    transform: rotateY(-14deg) scale(0.9);
+  }
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.step {
+  font: 1.25rem var(--font-display);
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  color: var(--cyan);
+  background: rgb(0 0 0 / 0.35);
+  border: 2px solid currentColor;
+  cursor: pointer;
+}
+
+.step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.dots {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.dot {
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.dot::before {
+  content: '';
+  display: block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin: auto;
+  background: rgb(255 255 255 / 0.4);
+  transition: background 0.2s, transform 0.2s;
+}
+
+.dot[aria-current]::before {
+  background: var(--cyan);
+  transform: scale(1.4);
+}
