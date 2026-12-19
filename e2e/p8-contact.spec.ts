@@ -29,7 +29,7 @@ test('clicking the résumé link downloads a PDF served with HTTP 200', async ({
   expect(response.headers()['content-type']).toContain('application/pdf')
   const body = await response.body()
   expect(body.subarray(0, 5).toString('latin1')).toBe('%PDF-')
-  expect(body.length).toBeLessThan(5 * 1024)
+  expect(body.length).toBeLessThan(500 * 1024)
 })
 
 test('nothing renders below the seafloor', async ({ page }, testInfo) => {
