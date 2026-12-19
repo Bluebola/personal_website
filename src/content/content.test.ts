@@ -1,3 +1,4 @@
+import { experience as allJobs, isIncoming } from './experience.ts'
 import { expect, test } from 'vitest'
 import { projects } from './projects.ts'
 import { SEAFLOOR_DEPTH, zones } from './zones.ts'
@@ -28,4 +29,10 @@ test('project slugs are unique and URL-safe', () => {
   const slugs = projects.map((project) => project.slug)
   expect(new Set(slugs).size).toBe(slugs.length)
   for (const slug of slugs) expect(slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/)
+})
+
+test('a job is incoming only while its start month is in the future', () => {
+  const tiktok = allJobs.find((job) => job.org === 'TikTok')!
+  expect(isIncoming(tiktok, new Date(2026, 11, 18))).toBe(true)
+  expect(isIncoming(tiktok, new Date(2027, 0, 5))).toBe(false)
 })

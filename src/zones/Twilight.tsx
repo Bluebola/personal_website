@@ -25,7 +25,7 @@ export function Twilight({ jobs = experience }: { jobs?: readonly Job[] }) {
       {ordered.map((job) => (
         <li key={`${job.org}-${job.start}`} className={styles.job}>
           <h3 className={styles.role}>{job.role}</h3>
-          <p className={styles.org}>{job.org}</p>
+          <p className={styles.org}>{job.org}, {job.location}</p>
           <p className={styles.dates}>
             <time dateTime={job.start}>{formatMonth(job.start)}</time>
             {' – '}

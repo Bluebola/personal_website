@@ -6,8 +6,8 @@ export interface Contact {
 }
 
 export const contact: Contact = {
-  email: 'you@example.com',
-  github: 'https://github.com/example',
-  linkedin: 'https://www.linkedin.com/in/example',
+  email: 'tlzw2003@gmail.com',
+  github: 'https://github.com/Bluebola',
+  linkedin: 'https://www.linkedin.com/in/timothy-lo-905415239',
   resumeUrl: '/resume.pdf',
 }
