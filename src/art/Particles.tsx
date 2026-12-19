@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { zones, type ZoneId } from '../content/zones.ts'
+import { Cursor } from '../ui/Cursor.tsx'
 import styles from './Particles.module.css'
 import './parallax.css'
 
@@ -290,9 +291,14 @@ export function Particles() {
 
   useParallax(far, hosts.length === zones.length)
 
-  if (hosts.length !== zones.length) return null
   // The surface is sky and waterline (src/art/Sky.tsx), so its water starts in the shallows.
-  return zones.map((zone, i) =>
-    i === 0 ? null : createPortal(<Water index={i} farRef={(el) => void (far[i] = el)} />, hosts[i], zone.id),
+  return (
+    <>
+      <Cursor />
+      {hosts.length === zones.length &&
+        zones.map((zone, i) =>
+          i === 0 ? null : createPortal(<Water index={i} farRef={(el) => void (far[i] = el)} />, hosts[i], zone.id),
+        )}
+    </>
   )
 }
