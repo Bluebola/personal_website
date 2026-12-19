@@ -1,5 +1,12 @@
 /* Element-level type and layout. Components keep their own CSS modules; this file only sets
    what every page shares. Zone sections paint their own water and ink (see ZoneShell). */
+/* Padding and borders count inside a box's width and height, so a sized box never outgrows its slot. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 html {
   background: var(--navy-deep);
   color-scheme: dark;
