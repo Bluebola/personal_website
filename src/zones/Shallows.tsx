@@ -22,6 +22,16 @@ export function Shallows({ about = aboutContent }: { about?: About }) {
           {about.paragraphs.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
+          {about.facts && (
+            <dl className={styles.facts}>
+              {about.facts.map((fact) => (
+                <div key={fact.label}>
+                  <dt>{fact.label}</dt>
+                  <dd>{fact.items.join(' · ')}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
       </div>
     </Panel>
